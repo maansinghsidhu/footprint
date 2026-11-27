@@ -15,8 +15,8 @@ another scale, it says so instead of picking one.
 
 ## What it does so far
 
-The converter and the standards behind it are done and tested. The camera is
-not built yet.
+The converter, the standards behind it and the camera are done and tested.
+The brands' own charts are not built yet.
 
 - **Every person.** Men, women, children and unisex, each on the scales
   that are used for them. The children's scale is the one a Brannock device
@@ -25,10 +25,15 @@ not built yet.
   inches, Brazil and Japan.
 - **The length of foot as well as the size.** Type a size, or type the
   length of the foot, and get the same answer either way.
+- **The camera measures a foot.** A picture of a foot on paper, with a bank
+  card beside it for the scale, measured on the phone to about a
+  millimetre. The heel and the toe are marks on the picture that can be
+  moved by hand, because a finger is surer than any algorithm.
 - **The range, not just the number.** A size fits a stretch of foot, and the
   app shows the stretch, in centimetres and in inches.
 - **Nothing leaves the phone.** The charts are in the app and the
   calculation runs on the device, so it works with no account and no signal.
+  The picture is never sent anywhere either.
 
 ## The difference this makes
 
@@ -65,6 +70,55 @@ why a United States 9 and a United Kingdom 8 are the same foot.
 The rules are checked against the tables in the "Shoe size" article of
 Wikipedia, which follow the same standards, and the check is a test.
 
+## The camera
+
+A photograph of a foot is three problems wearing one coat, and each is
+dealt with on its own.
+
+**The scale.** A card is 85.60 by 53.98 millimetres, in every country,
+because the banks agreed on it. Put it on the paper next to the foot and
+the picture has a ruler in it.
+
+**The angle.** The camera was not straight down, so the card is a
+quadrilateral in the picture and a rectangle in the world. Four corners and
+a homography put the picture flat, and from that point on everything is in
+millimetres. The card's edges are found to a fraction of a pixel, because
+an edge that is a pixel out is a scale that is a per cent out, which is
+two and a half millimetres on a foot.
+
+**The foot.** The paper is whatever colour it is in the picture, so the app
+learns the paper's colour from the band around the card and then looks for
+what is a different colour from it. The comparison is on colour and not on
+brightness, because the shadow a foot casts is the same colour as the foot
+and only darker, and a shadow that counted as a foot would make every
+measurement too long.
+
+Then the marks. The app puts the heel and the toe on the picture and the
+user can move them, because a finger on a picture is surer than any
+algorithm, and the length is worked out again with every move.
+
+| | |
+|---|---|
+| The card found, the marks left alone | within about 3 millimetres |
+| The card found, the marks checked | within about 1 to 2 millimetres |
+| The printed sheet | within about 1 millimetre |
+| A tape measure | within about 1 millimetre, and simpler |
+
+The app says how sure it is and why, and it says a tape measure is still
+the most accurate way there is.
+
+All of it runs on the phone. There is no model to download, no picture
+uploaded, and nothing to pay for.
+
+## The printed sheet
+
+The precise route is a sheet of paper the app makes: a grid every ten
+millimetres, a line to put the heel against, and four black marks in the
+corners. The marks are what the camera measures against, because a black
+square on white paper is easy to find, and their positions are known to
+the millimetre. The grid is for measuring by hand: stand on the sheet, mark
+where the longest toe ends, and read the number.
+
 ## The tests
 
 The claim this app rests on is that it is right, so that claim is a test
@@ -74,7 +128,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 30 unit tests (vitest)
+npm test               # 56 unit tests (vitest)
 npm run e2e            # the built app, in a browser (Playwright)
 ```
 
@@ -92,6 +146,13 @@ the seed fixed so a failure can be reproduced. Two rules have to hold every
 time. A bigger foot never gets a smaller size, and a size never covers a
 length of foot that is far from its own.
 
+The measuring has its own proofs. The pictures the tests measure are drawn
+rather than taken, so the answer is known to the millimetre: a foot of
+270 millimetres comes back as 270, and the card is found to within a
+pixel. The worn-out cases are tested too: a picture with no card in it, a
+card turned well over, a foot that runs off the edge of the picture, and a
+noisy picture. Each of them has to make the app less sure, not more.
+
 The end-to-end suite runs against the built app and the deployed one, on a
 desktop and on a phone, and takes the pictures that are in `e2e/screenshots`.
 
@@ -104,6 +165,17 @@ src/
     standards.ts the rules of every scale
     charts.ts    the tables, worked out from the rules
     convert.ts   size to foot length to size
+  vision/        the measuring. No React, no Firebase, no canvas.
+    pixels.ts    brightness, edges, colour
+    regions.ts   the parts of a picture, and moving their edges
+    contour.ts   the outline of a shape, and the shape it fills
+    geometry.ts  the smallest rectangle, the long axis, the lines
+    homography.ts putting a photograph flat, in millimetres
+    detect.ts    finding the bank card, and the marks on the sheet
+    segment.ts   telling a foot from a sheet of paper
+    measure.ts   the whole of it, photograph to length of foot
+    synthetic.ts pictures for the tests, drawn rather than taken
+  lib/           the photo reader, the printed sheet, the history
   pages/         the screens
   components/    the pieces the screens are made of
   state/         what the converter is showing
@@ -111,8 +183,10 @@ src/
 tools/           the scripts that set the project up and read the standards
 ```
 
-The engine knows nothing about React or Firebase, which is why it is the
-part with the most tests.
+The engine and the vision know nothing about React or Firebase, which is
+why they are the parts with the most tests. The vision works on a plain
+buffer of pixels, so the tests can draw a picture and measure it without a
+browser at all.
 
 ## Firebase
 
@@ -147,12 +221,7 @@ without an account either way.
 
 ## What is not built yet
 
-The camera, the brand charts, the saved profiles and the Android app.
-
-The camera measures a foot on a sheet of paper with a bank card for the
-scale. The card gives the scale, the paper gives the flat surface, and the
-heel and the toe are marked on the picture and checked by hand. All of it
-runs on the phone and the picture never leaves it.
+The brand charts, the saved profiles and the Android app.
 
 The brand charts are what turn a size into something that can be ordered:
 a US 9 is not one size, and the brands cut their lasts differently. Each
@@ -161,4 +230,8 @@ cannot be read the chart is made from the standard and says so.
 
 The saved profiles are for the feet of a whole household, each with its own
 left and right, kept on the device and in the cloud when there is an
-account to keep them in.
+account to keep them in. The measurements taken with the camera are kept on
+the device already.
+
+The Android app is the same code in a webview, with the camera permission
+and the rest.
