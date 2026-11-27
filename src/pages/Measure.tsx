@@ -378,6 +378,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               </button>
             }
           >
+            <BothFeet history={history} />
             <ul className="space-y-2 text-sm">
               {history.slice(0, 6).map((entry) => (
                 <li key={entry.id} className="flex items-baseline justify-between gap-3">
@@ -414,6 +415,40 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
           </p>
         </Card>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Both feet, when both have been measured.
+ *
+ * A shoe is fitted to the longer foot, so that is the one the sizes are
+ * worked out from.
+ */
+function BothFeet({ history }: { history: HistoryEntry[] }) {
+  const left = history.find((entry) => entry.foot === 'left')
+  const right = history.find((entry) => entry.foot === 'right')
+  if (!left || !right) return null
+
+  const longer = left.lengthMm >= right.lengthMm ? left : right
+  const shorter = longer === left ? right : left
+
+  return (
+    <div className="mb-3 rounded-lg border border-ink-800 bg-ink-850 p-3 text-sm" data-testid="both-feet">
+      <p className="text-ink-300">
+        The left foot is {round(left.lengthMm / 10, 1)} cm and the right is{' '}
+        {round(right.lengthMm / 10, 1)} cm.
+      </p>
+      <p className="mt-1 text-ink-400">
+        A shoe is fitted to the longer foot, so the sizes are worked out from the{' '}
+        {round(longer.lengthMm / 10, 1)} cm one.
+      </p>
+      {Math.abs(longer.lengthMm - shorter.lengthMm) > 2000 && (
+        <p className="mt-1 text-ink-400">
+          The two feet are more than two millimetres apart, which is worth mentioning to whoever
+          fits the shoes.
+        </p>
+      )}
     </div>
   )
 }
