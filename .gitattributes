@@ -1,0 +1,8 @@
+# Keep the line endings as they are, and keep the files that hold secrets
+# out of the repository.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.keystore binary
+.env binary linguist-vendored

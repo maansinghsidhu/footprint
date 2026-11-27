@@ -1,0 +1,38 @@
+# Build output
+dist
+node_modules
+*.tsbuildinfo
+
+# Local settings
+.env
+.env.local
+.env.*.local
+
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Android
+android/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/keystore/
+android/keystore.properties
+
+# Tests
+coverage
+playwright-report
+e2e/.artifacts
+e2e/screenshots
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+
+# Keys
+tools/apikey.json
