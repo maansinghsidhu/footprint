@@ -38,3 +38,6 @@ e2e/screenshots
 
 # Keys
 tools/apikey.json
+
+# The check's log
+tools/emulator-check.log

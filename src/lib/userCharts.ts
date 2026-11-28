@@ -8,6 +8,9 @@
  *
  * The charts are kept on the phone first, and in the cloud when there is an
  * account to keep them in.
+ *
+ * The cloud half is in `userCharts-cloud.ts`, so that this file stays a
+ * plain set of functions and can be tested without a browser.
  */
 import { type Category, type SizeChart, type SizeRow } from '@/engine'
 import { scalesFromRows } from '@/engine/brands/read'
@@ -41,7 +44,7 @@ export function readUserCharts(): UserChart[] {
     if (!Array.isArray(parsed)) return []
     return parsed.filter(
       (entry): entry is UserChart =>
-        typeof entry === 'object' && entry !== null && typeof entry.brand === 'string',
+        typeof entry === 'object' && entry !== null && typeof (entry as UserChart).brand === 'string',
     )
   } catch {
     return []
@@ -55,6 +58,21 @@ export function writeUserCharts(charts: UserChart[]): void {
   } catch {
     // A phone with no room left is still a phone that works.
   }
+}
+
+/**
+ * Combine the charts on this device with the ones in the cloud.
+ *
+ * The copy that was added most recently wins.
+ */
+export function mergeUserCharts(local: UserChart[], cloud: UserChart[]): UserChart[] {
+  const byId = new Map<string, UserChart>()
+  for (const chart of local) byId.set(chart.id, chart)
+  for (const chart of cloud) {
+    const existing = byId.get(chart.id)
+    if (!existing || chart.at >= existing.at) byId.set(chart.id, chart)
+  }
+  return [...byId.values()].sort((a, b) => b.at - a.at)
 }
 
 /**

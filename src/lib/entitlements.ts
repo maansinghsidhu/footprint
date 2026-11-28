@@ -11,12 +11,15 @@ export interface Entitlements {
   crossBrand: boolean
   /** Adding a chart of your own, or correcting one. */
   customCharts: boolean
+  /** Keeping the feet and the sizes of the people in the household. */
+  profiles: boolean
 }
 
 export const ENTITLEMENTS: Entitlements = {
   brandPacks: true,
   crossBrand: true,
   customCharts: true,
+  profiles: true,
 }
 
 /** The pack everybody has, whatever the tier. */

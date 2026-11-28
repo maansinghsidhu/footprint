@@ -172,7 +172,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 67 unit tests (vitest)
+npm test               # 77 unit tests (vitest)
 npm run e2e            # the built app, in a browser (Playwright)
 ```
 
@@ -210,6 +210,7 @@ src/
     charts.ts    the tables, worked out from the rules
     convert.ts   size to foot length to size
     market.ts    the market table, the one the shops use
+    profiles.ts  the people, their feet and the sizes they wear
     brands/      the brands' own charts, and the list of brands
   vision/        the measuring. No React, no Firebase, no canvas.
     pixels.ts    brightness, edges, colour
@@ -221,7 +222,7 @@ src/
     segment.ts   telling a foot from a sheet of paper
     measure.ts   the whole of it, photograph to length of foot
     synthetic.ts pictures for the tests, drawn rather than taken
-  lib/           the photo reader, the printed sheet, the history
+  lib/           the photo reader, the printed sheet, the history, the people
   pages/         the screens
   components/    the pieces the screens are made of
   state/         what the converter is showing
@@ -285,12 +286,32 @@ on the path, so `tools/emulators.cmd` puts the right one in front before it
 starts anything. Point the app at the emulators with `VITE_USE_EMULATORS=1`
 in `.env`, which is already wired up in `src/firebase.ts`.
 
-## What is not built yet
+## The people
 
-The saved profiles are for the feet of a whole household, each with its own
-left and right, kept on the device and in the cloud when there is an
-account to keep them in. The measurements taken with the camera are kept on
-the device already, and the charts a person adds are too.
+A profile for everyone in the household: their two feet, and the sizes they
+wear.
+
+- **The feet.** The camera measures them, and the measuring screen asks
+  whose foot it just measured. The size is worked out from the longer foot,
+  because a shoe is fitted to that one.
+- **The sizes they wear.** The size is read off the label in the shoe, with
+  a photograph of the label kept beside it, so the app can say what that
+  size is in every other brand. That is the question a person actually has
+  when the 9 in one shop does not fit the 9 in another.
+- **On the phone first.** The list is kept on the device and, for a signed-in
+  account, in the cloud. The two are merged and the copy saved most recently
+  wins, so switching phones never throws work away.
+- **The photographs are made small.** A label photograph is shrunk to six
+  hundred and forty pixels before it is stored, and six of them are kept per
+  person, so a document stays well inside Firestore's megabyte.
+
+There are no Cloud Functions: the client writes straight to Firestore, which
+the rules allow, so there is still no bill.
+
+The profiles are written as a **Pro** feature in `src/lib/entitlements.ts`,
+and everything is still free in that file today.
+
+## What is not built yet
 
 The paid tier is not built. There is one file that decides what is
 unlocked, `src/lib/entitlements.ts`, and everything is free in it today.

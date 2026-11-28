@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -17,7 +18,9 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth'
-import { auth } from '@/firebase'
+import { auth, db } from '@/firebase'
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
+
 
 /**
  * Who is signed in.
@@ -49,11 +52,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const syncedUid = useRef<string | null>(null)
 
   useEffect(() => {
     return onAuthStateChanged(auth, (next) => {
       setUser(next)
       setLoading(false)
+
+      if (!next) {
+        syncedUid.current = null
+        return
+      }
+
+      // Keep a document for the account. It is cheap, it is idempotent, and
+      // it is where the saved people and the added charts hang from.
+      if (syncedUid.current !== next.uid) {
+        syncedUid.current = next.uid
+        void setDoc(
+          doc(db, 'users', next.uid),
+          {
+            displayName: next.displayName ?? '',
+            lastSeenAt: serverTimestamp(),
+          },
+          { merge: true },
+        ).catch(() => {
+          // The account still works without it. The rules allow the write,
+          // but the network does not always.
+        })
+      }
     })
   }, [])
 

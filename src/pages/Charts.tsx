@@ -8,6 +8,7 @@ import {
   type PackId,
 } from '@/engine'
 import { parseUserRows } from '@/lib/userCharts'
+import { shrinkPhoto } from '@/lib/photo'
 import { useConvert } from '@/state/ConvertContext'
 import { Badge, Card } from '@/components/ui'
 
@@ -295,9 +296,11 @@ function UserCharts() {
           onChange={(event) => {
             const file = event.target.files?.[0]
             if (!file) return
-            const reader = new FileReader()
-            reader.onload = () => setPhoto(String(reader.result))
-            reader.readAsDataURL(file)
+            // The photograph goes into the cloud with the chart, so it is
+            // made small enough to fit in a document.
+            shrinkPhoto(file)
+              .then(setPhoto)
+              .catch(() => undefined)
             event.target.value = ''
           }}
         />

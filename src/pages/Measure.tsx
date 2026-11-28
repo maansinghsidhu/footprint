@@ -5,6 +5,8 @@ import { Card, Badge, Segmented } from '@/components/ui'
 import { PhotoOverlay } from '@/components/PhotoOverlay'
 import { readPhoto, type Photo } from '@/lib/photo'
 import { addToHistory, clearHistory, readHistory, type HistoryEntry } from '@/lib/history'
+import { useProfiles } from '@/lib/useProfiles'
+import { withFoot } from '@/lib/profiles'
 import { MARKS_REFERENCE_MM } from '@/vision/sheet-marks'
 import { CARD_MM, findCard, findSheetMarks } from '@/vision/detect'
 import { measureBetween, measureFoot } from '@/vision/measure'
@@ -19,6 +21,7 @@ import { round } from '@/engine'
  */
 export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void }) {
   const { setFootMm, setMode, chart } = useConvert()
+  const { profiles, save } = useProfiles()
 
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [reference, setReference] = useState<Reference | null>(null)
@@ -29,6 +32,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
   const [foot, setFoot] = useState<'left' | 'right'>('left')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [person, setPerson] = useState('')
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory())
 
 
@@ -337,6 +341,51 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               >
                 Use this measurement
               </button>
+
+              {measurement && profiles.length > 0 && (
+                <div className="mt-3">
+                  <label className="label" htmlFor="save-to">
+                    Or keep it for somebody
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      id="save-to"
+                      className="field"
+                      data-testid="save-to"
+                      value={person}
+                      onChange={(event) => setPerson(event.target.value)}
+                    >
+                      <option value="">Somebody in the household</option>
+                      {profiles.map((one) => (
+                        <option key={one.id} value={one.id}>
+                          {one.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn btn-ghost shrink-0"
+                      data-testid="save-for-person"
+                      disabled={!person}
+                      onClick={() => {
+                        const profile = profiles.find((one) => one.id === person)
+                        if (!profile || !measurement) return
+                        void save(
+                          withFoot(profile, foot, {
+                            lengthMm: measurement.lengthMm,
+                            widthMm: measurement.widthMm || null,
+                            measuredAt: Date.now(),
+                            confidence: measurement.confidence,
+                          }),
+                        )
+                        setPerson('')
+                      }}
+                    >
+                      Keep it
+                    </button>
+                  </div>
+                </div>
+              )}
             </Card>
 
             {measurement && measurement.reasons.length > 0 && (

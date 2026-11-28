@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useAuth } from '@/auth/AuthContext'
+import { useProfiles } from '@/lib/useProfiles'
 import { Card, Segmented } from '@/components/ui'
 
-export function AccountPage() {
+export function AccountPage({ onNavigate }: { onNavigate: (route: 'people') => void }) {
   const { user, loading, error, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut } =
     useAuth()
+  const { syncState } = useProfiles()
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,6 +26,13 @@ export function AccountPage() {
         <Card title="Signed in">
           <p className="text-sm text-ink-300">{user.displayName ?? user.email}</p>
           <p className="mt-1 text-xs text-ink-500">{user.email}</p>
+          <p className="mt-3 text-sm text-ink-300" data-testid="sync-state">
+            {syncState === 'syncing'
+              ? 'Syncing with the cloud.'
+              : syncState === 'error'
+                ? 'Not syncing. The cloud copy is not available right now, and everything is still saved on this phone.'
+                : 'Saved on this phone and in the cloud.'}
+          </p>
           <button
             type="button"
             className="btn btn-ghost mt-4"
@@ -39,9 +48,16 @@ export function AccountPage() {
             than one person, and for having them on more than one phone.
           </p>
           <p className="mt-2 text-sm text-ink-300">
-            Saved profiles arrive with the measuring screen. Nothing about a foot leaves the phone
-            unless you ask it to.
+            Saved people are kept on this phone first and in the cloud second, so a slow connection
+            never stops the app working.
           </p>
+          <button
+            type="button"
+            className="btn btn-ghost mt-4"
+            onClick={() => onNavigate('people')}
+          >
+            The people
+          </button>
         </Card>
       </div>
     )

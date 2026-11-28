@@ -8,12 +8,8 @@ import {
   type SizeChart,
   type System,
 } from '@/engine'
-import {
-  buildUserChart,
-  readUserCharts,
-  writeUserCharts,
-  type UserChart,
-} from '@/lib/userCharts'
+import { buildUserChart, type UserChart } from '@/lib/userCharts'
+import { useUserCharts } from '@/lib/useUserCharts'
 
 /**
  * What the converter is showing.
@@ -67,7 +63,7 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
   const [system, setSystem] = useState<System>('us')
   const [sizeLabel, setSizeLabel] = useState('9')
   const [footMm, setFootMm] = useState<number | null>(null)
-  const [userCharts, setUserCharts] = useState<UserChart[]>(() => readUserCharts())
+  const { charts: userCharts, add: addUserChart, remove: removeUserChart } = useUserCharts()
 
   /** Every chart: the standard ones, the brands' own, and the ones added. */
   const charts = useMemo(() => {
@@ -112,20 +108,8 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
     setFootMm,
     charts,
     userCharts,
-    addUserChart: (one: UserChart) => {
-      setUserCharts((current) => {
-        const next = [one, ...current]
-        writeUserCharts(next)
-        return next
-      })
-    },
-    removeUserChart: (id: string) => {
-      setUserCharts((current) => {
-        const next = current.filter((one) => one.id !== id)
-        writeUserCharts(next)
-        return next
-      })
-    },
+    addUserChart,
+    removeUserChart,
     conversion,
   }
 
