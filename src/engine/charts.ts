@@ -24,6 +24,7 @@ import {
   jpLadder,
   ladderLabel,
 } from './standards'
+import { ALL_BRAND_CHARTS } from './brands/index'
 
 /** The size a ladder gives for a length of foot, and the ladder that gave it. */
 function sizeAt(ladder: Ladder, mm: number): { ladder: Ladder; size: number } | null {
@@ -154,8 +155,13 @@ export function buildChart(spec: ChartSpec): SizeChart {
 /** The standard charts, built. */
 export const STANDARD_CHARTS: SizeChart[] = STANDARD_SPECS.map(buildChart)
 
-/** Every chart the app knows about. Brands are added in phase three. */
-export const CHARTS: SizeChart[] = [...STANDARD_CHARTS]
+/**
+ * Every chart the app knows about.
+ *
+ * The standard ones, and the brands' own, and the market table the brands
+ * without their own chart use.
+ */
+export const CHARTS: SizeChart[] = [...STANDARD_CHARTS, ...ALL_BRAND_CHARTS]
 
 /** Find a chart by its identifier. */
 export function chartById(id: string): SizeChart | undefined {
