@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footprint</string>
+    <string name="title_activity_main">Footprint</string>
+    <string name="package_name">app.footprint.size</string>
+    <string name="custom_url_scheme">app.footprint.size</string>
+</resources>

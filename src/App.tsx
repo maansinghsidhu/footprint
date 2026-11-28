@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { useHashRoute, type Route } from '@/lib/router'
+import { App as CapacitorApp } from '@capacitor/app'
 import { useConvert } from '@/state/ConvertContext'
 import { useAuth } from '@/auth/AuthContext'
 import { ConvertPage } from '@/pages/Convert'
@@ -60,9 +62,32 @@ const PAGE_TITLES: Record<Route, string> = {
 }
 
 export default function App() {
-  const [route, navigate] = useHashRoute()
+  const { route, navigate, canGoBack, goBack } = useHashRoute()
   const { chart } = useConvert()
   const { user } = useAuth()
+
+  // Android's back button walks back through the app before it leaves the
+  // app, which is what a person expects of a back button.
+  useEffect(() => {
+    let listener: { remove: () => void } | undefined
+    let cancelled = false
+
+    void CapacitorApp.addListener('backButton', () => {
+      if (canGoBack) {
+        goBack()
+        return
+      }
+      void CapacitorApp.exitApp()
+    }).then((handle) => {
+      if (cancelled) handle.remove()
+      else listener = handle
+    })
+
+    return () => {
+      cancelled = true
+      listener?.remove()
+    }
+  }, [canGoBack, goBack])
 
   return (
     <div className="min-h-dvh bg-ink-950">

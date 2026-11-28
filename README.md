@@ -311,6 +311,43 @@ the rules allow, so there is still no bill.
 The profiles are written as a **Pro** feature in `src/lib/entitlements.ts`,
 and everything is still free in that file today.
 
+## The Android app
+
+The same code, in an app on a phone. The camera is the point of it: a
+photograph of a foot, measured on the phone, with the picture never leaving
+it.
+
+| | |
+|---|---|
+| Package | `app.footprint.size` |
+| Name on the phone | Footprint |
+| Versions | Android 6 and later (minSdk 23), target 35 |
+| Permissions | the internet, and nothing else |
+
+The camera needs **no permission**, because the file input hands off to the
+system camera app and the picture comes back. The back button walks back
+through the screens before it leaves the app.
+
+```bash
+npm run android:sync       # the web build, copied into the Android project
+npm run android:build      # the signed release APK
+npm run android:bundle     # the release bundle for the Play Console
+npm run android:distribute # the APK to App Distribution
+npm run android:icons      # the launcher icons and the splash
+```
+
+The build needs Java 21 and the Android SDK, and this machine has a Java
+17 first on the path, so `tools/build-android.cmd` puts the right one in
+front before it starts.
+
+The launcher icon is the foot, drawn by `tools/make_android_icons.py` in
+the same colours as the web icon.
+
+**A bundle for the Play Console is not the same as an APK for a phone.**
+The bundle needs the project linked to a Play developer account, and the
+project is not, so what goes to App Distribution is the signed APK. It is
+the same code and the same key.
+
 ## What is not built yet
 
 The paid tier is not built. There is one file that decides what is
