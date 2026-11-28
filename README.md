@@ -265,6 +265,26 @@ Signing in with an email address is off in the project at the moment, which
 is one click in the Firebase console under Authentication. The app works
 without an account either way.
 
+## The emulators
+
+The local suite runs the whole thing without touching the project:
+
+```bash
+npm run emulators
+```
+
+| | |
+|---|---|
+| Authentication | 127.0.0.1:9099 |
+| Firestore | 127.0.0.1:8080 |
+| Hosting | 127.0.0.1:5000 |
+| The UI | 127.0.0.1:4000 |
+
+The emulators need Java 21 or newer, and this machine has a Java 17 first
+on the path, so `tools/emulators.cmd` puts the right one in front before it
+starts anything. Point the app at the emulators with `VITE_USE_EMULATORS=1`
+in `.env`, which is already wired up in `src/firebase.ts`.
+
 ## What is not built yet
 
 The saved profiles are for the feet of a whole household, each with its own

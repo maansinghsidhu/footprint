@@ -12,6 +12,8 @@ node_modules
 .firebase/
 firebase-debug.log*
 firestore-debug.log*
+*debug.log
+ui-debug.log
 
 # Android
 android/
