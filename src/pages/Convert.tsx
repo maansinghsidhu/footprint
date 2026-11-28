@@ -1,4 +1,4 @@
-import { CHARTS, SYSTEM_LABELS, type Category, type System } from '@/engine'
+import { SYSTEM_LABELS, type Category, type System } from '@/engine'
 import { useConvert } from '@/state/ConvertContext'
 import { Badge, Card, Figure, Segmented } from '@/components/ui'
 import { round } from '@/engine'
@@ -18,6 +18,7 @@ export function ConvertPage() {
     category,
     setCategory,
     chart,
+    charts,
     setChartId,
     mode,
     setMode,
@@ -30,7 +31,7 @@ export function ConvertPage() {
     conversion,
   } = useConvert()
 
-  const charts = CHARTS.filter((one) => one.category === category)
+  const available = charts.filter((one) => one.category === category)
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
@@ -43,7 +44,7 @@ export function ConvertPage() {
             options={CATEGORIES}
             onChange={setCategory}
           />
-          {charts.length > 1 && (
+          {available.length > 1 && (
             <div className="mt-3">
               <label className="label" htmlFor="chart">
                 The chart
@@ -55,7 +56,7 @@ export function ConvertPage() {
                 value={chart.id}
                 onChange={(event) => setChartId(event.target.value)}
               >
-                {charts.map((one) => (
+                {available.map((one) => (
                   <option key={one.id} value={one.id}>
                     {one.label}
                   </option>
@@ -190,13 +191,24 @@ export function ConvertPage() {
 
             <Card title="Where this comes from">
               <p className="text-sm text-ink-300">
-                {chart.brand === 'Standard'
+                {chart.kind === 'standard'
                   ? 'The standard scales: ISO 9235 for Europe, ISO 2816 for Japan, and the Brannock scales for the United States and the United Kingdom.'
-                  : `The chart ${chart.label}, from ${chart.brand}.`}
+                  : chart.brand === 'The market table'
+                    ? 'The market table: the conversion table the shops use, published by Zappos. Most brands follow it closely, and the ones with a chart of their own are the ones that differ.'
+                    : `${chart.brand}'s own size chart, read from the brand's own size page.`}
               </p>
-              <p className="mt-2 text-xs text-ink-500">
-                Checked on {chart.verifiedAt}. {chart.source}
-              </p>
+              {chart.source && chart.source.startsWith('http') && (
+                <a
+                  className="mt-2 block truncate text-xs text-sole-400 underline"
+                  href={chart.source}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-testid="chart-source"
+                >
+                  {chart.source}
+                </a>
+              )}
+              <p className="mt-2 text-xs text-ink-500">Checked on {chart.verifiedAt}.</p>
             </Card>
           </>
         ) : (

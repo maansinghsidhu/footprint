@@ -15,8 +15,8 @@ another scale, it says so instead of picking one.
 
 ## What it does so far
 
-The converter, the standards behind it and the camera are done and tested.
-The brands' own charts are not built yet.
+The converter, the standards behind it, the camera and the brands' own charts
+are done and tested.
 
 - **Every person.** Men, women, children and unisex, each on the scales
   that are used for them. The children's scale is the one a Brannock device
@@ -29,6 +29,12 @@ The brands' own charts are not built yet.
   card beside it for the scale, measured on the phone to about a
   millimetre. The heel and the toe are marks on the picture that can be
   moved by hand, because a finger is surer than any algorithm.
+- **The brands' own charts.** 126 brands are known, and 38 of them have the
+  chart the brand itself publishes, read from the brand's own size page, with
+  the address it came from and the day it was read. The rest use the market
+  table, and the app says which one it is using, every time.
+- **The same size in every brand.** One foot, every brand's answer, and the
+  disagreements called out. That is the whole point of the app.
 - **The range, not just the number.** A size fits a stretch of foot, and the
   app shows the stretch, in centimetres and in inches.
 - **Nothing leaves the phone.** The charts are in the app and the
@@ -119,6 +125,44 @@ square on white paper is easy to find, and their positions are known to
 the millimetre. The grid is for measuring by hand: stand on the sheet, mark
 where the longest toe ends, and read the number.
 
+## The brands
+
+A US 9 is not one size. Nike, adidas and New Balance cut their lasts
+differently, and the same number on two brands can be a centimetre of foot
+apart.
+
+So the app holds the charts the brands publish. There is no browser in the
+app and there is not going to be one, so the charts come from two places
+that can be read with a plain request:
+
+- **The brands' own charts**, transcribed from the brands' own size pages
+  by the [Stride project](https://github.com/274335390/stride-metric),
+  which is MIT licensed. Every chart carries the brand's own address, the
+  day it was read, and what every one of its columns means. Thirty charts
+  for nine brands, covering the men, the women and the children.
+- **The market table**, from Zappos's published size charts: the conversion
+  table the shops use, and the base every brand's chart is close to.
+
+The brands that have a chart of their own are the ones where the answer can
+differ. The rest use the market table, and the app says so on the answer
+rather than passing it off as the brand's own.
+
+**The comparison** is the point of all of it: one foot, every brand's
+answer, and the disagreements named.
+
+**Adding a chart.** A brand publishes its chart on its own website, so the
+person who knows it can put it in: the sizes, the address it came from,
+and a photograph of the label if they have one. The chart is kept on the
+phone and used for that brand from then on.
+
+```
+tools/
+  fetch-brand-charts.mjs   fetches the brand charts and the market table
+```
+
+The files are checked in. The app never fetches a chart at run time, so it
+works with no signal and a chart cannot change under the user's feet.
+
 ## The tests
 
 The claim this app rests on is that it is right, so that claim is a test
@@ -128,7 +172,7 @@ rather than a promise.
 npm install
 npm run typecheck      # tsc, app and node projects
 npm run lint           # ESLint
-npm test               # 56 unit tests (vitest)
+npm test               # 67 unit tests (vitest)
 npm run e2e            # the built app, in a browser (Playwright)
 ```
 
@@ -165,6 +209,8 @@ src/
     standards.ts the rules of every scale
     charts.ts    the tables, worked out from the rules
     convert.ts   size to foot length to size
+    market.ts    the market table, the one the shops use
+    brands/      the brands' own charts, and the list of brands
   vision/        the measuring. No React, no Firebase, no canvas.
     pixels.ts    brightness, edges, colour
     regions.ts   the parts of a picture, and moving their edges
@@ -221,17 +267,13 @@ without an account either way.
 
 ## What is not built yet
 
-The brand charts, the saved profiles and the Android app.
-
-The brand charts are what turn a size into something that can be ordered:
-a US 9 is not one size, and the brands cut their lasts differently. Each
-chart carries the source and the day it was read, and where a brand's table
-cannot be read the chart is made from the standard and says so.
-
 The saved profiles are for the feet of a whole household, each with its own
 left and right, kept on the device and in the cloud when there is an
 account to keep them in. The measurements taken with the camera are kept on
-the device already.
+the device already, and the charts a person adds are too.
+
+The paid tier is not built. There is one file that decides what is
+unlocked, `src/lib/entitlements.ts`, and everything is free in it today.
 
 The Android app is the same code in a webview, with the camera permission
 and the rest.

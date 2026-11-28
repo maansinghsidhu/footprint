@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export type Route = 'convert' | 'measure' | 'charts' | 'account' | 'help'
+export type Route = 'convert' | 'measure' | 'charts' | 'matrix' | 'account' | 'help'
 
-const ROUTES: Route[] = ['convert', 'measure', 'charts', 'account', 'help']
+const ROUTES: Route[] = ['convert', 'measure', 'charts', 'matrix', 'account', 'help']
 
 function parse(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '').split('?')[0]

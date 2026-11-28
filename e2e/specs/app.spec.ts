@@ -77,7 +77,7 @@ test.describe('moving about', () => {
   test('goes to the charts and back', async ({ page }) => {
     await page.goto('/')
     await goTo(page, 'charts')
-    await expect(page.getByText('The charts in the app')).toBeVisible()
+    await expect(page.getByText('The brands', { exact: true })).toBeVisible()
 
     await goTo(page, 'convert')
     await expect(page.getByTestId('result')).toBeVisible()

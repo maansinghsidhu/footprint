@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { ConvertPage } from '@/pages/Convert'
 import { MeasurePage } from '@/pages/Measure'
 import { ChartsPage } from '@/pages/Charts'
+import { MatrixPage } from '@/pages/Matrix'
 import { AccountPage } from '@/pages/Account'
 import { HelpPage } from '@/pages/Help'
 import { Badge } from '@/components/ui'
@@ -25,6 +26,11 @@ const TABS: { route: Route; label: string; icon: string }[] = [
     icon: 'M4 19h16v2H4v-2Zm2-6h3v4H6v-4Zm5-6h3v10h-3V7Zm5 3h3v7h-3v-7Z',
   },
   {
+    route: 'matrix',
+    label: 'Compare',
+    icon: 'M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h7v7H4v-7Zm9 6h7v4h-7v-4Z',
+  },
+  {
     route: 'help',
     label: 'Help',
     icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm1.8-6.6-.9.9c-.7.7-1.1 1.3-1.1 2.7h-2v-.5c0-.9.4-1.7 1.1-2.4l1.2-1.3c.4-.3.6-.8.6-1.2 0-1-.8-1.7-1.7-1.7-.9 0-1.7.7-1.7 1.7H8c0-2 1.6-3.6 3.6-3.6s3.6 1.6 3.6 3.6c0 .8-.3 1.5-.8 2.1l-.6.7Z',
@@ -41,6 +47,7 @@ const PAGE_TITLES: Record<Route, string> = {
   convert: 'Convert a size',
   measure: 'Measure a foot',
   charts: 'Size charts',
+  matrix: 'Compare the brands',
   account: 'Account',
   help: 'Help',
 }
@@ -103,7 +110,8 @@ export default function App() {
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:pb-12">
         {route === 'convert' && <ConvertPage />}
         {route === 'measure' && <MeasurePage onNavigate={(r) => navigate(r)} />}
-        {route === 'charts' && <ChartsPage />}
+        {route === 'charts' && <ChartsPage onNavigate={(r) => navigate(r)} />}
+        {route === 'matrix' && <MatrixPage />}
         {route === 'help' && <HelpPage />}
         {route === 'account' && <AccountPage />}
       </main>

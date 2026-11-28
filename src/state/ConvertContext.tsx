@@ -8,6 +8,12 @@ import {
   type SizeChart,
   type System,
 } from '@/engine'
+import {
+  buildUserChart,
+  readUserCharts,
+  writeUserCharts,
+  type UserChart,
+} from '@/lib/userCharts'
 
 /**
  * What the converter is showing.
@@ -23,6 +29,14 @@ interface ConvertState {
   /** The chart the sizes come from. */
   chart: SizeChart
   setChartId: (id: string) => void
+  /** Every chart: the standard ones, the brands' own, and the ones added. */
+  charts: SizeChart[]
+  /** The charts a person has added themselves. */
+  userCharts: UserChart[]
+  /** Put a chart the person added into the list. */
+  addUserChart: (chart: UserChart) => void
+  /** Take a chart away again. */
+  removeUserChart: (id: string) => void
   /** Whether the user is giving a size or a length of foot. */
   mode: 'size' | 'foot'
   setMode: (mode: 'size' | 'foot') => void
@@ -53,8 +67,18 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
   const [system, setSystem] = useState<System>('us')
   const [sizeLabel, setSizeLabel] = useState('9')
   const [footMm, setFootMm] = useState<number | null>(null)
+  const [userCharts, setUserCharts] = useState<UserChart[]>(() => readUserCharts())
 
-  const chart = CHARTS.find((one) => one.id === chartId) ?? firstChartFor(category)
+  /** Every chart: the standard ones, the brands' own, and the ones added. */
+  const charts = useMemo(() => {
+    const added = userCharts.map((one) => {
+      const market = CHARTS.find((chart) => chart.id === `market-${one.category}`)
+      return buildUserChart(one, market ?? CHARTS[0])
+    })
+    return [...CHARTS, ...added]
+  }, [userCharts])
+
+  const chart = charts.find((one) => one.id === chartId) ?? firstChartFor(category)
 
   const setCategory = (next: Category) => {
     setCategoryState(next)
@@ -86,6 +110,22 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
     setSizeLabel,
     footMm,
     setFootMm,
+    charts,
+    userCharts,
+    addUserChart: (one: UserChart) => {
+      setUserCharts((current) => {
+        const next = [one, ...current]
+        writeUserCharts(next)
+        return next
+      })
+    },
+    removeUserChart: (id: string) => {
+      setUserCharts((current) => {
+        const next = current.filter((one) => one.id !== id)
+        writeUserCharts(next)
+        return next
+      })
+    },
     conversion,
   }
 
