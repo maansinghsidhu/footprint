@@ -13,9 +13,9 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const PROJECT_NUMBER = '766263655663'
-const PROJECT = 'app3-57cc0'
-const APP_ID = process.env.FOOTPRINT_APP_ID ?? '1:766263655663:android:b97eb2f48f88bdd5196f1a'
+const PROJECT_NUMBER = '873321321204'
+const PROJECT = 'maani-apps'
+const APP_ID = process.env.FOOTPRINT_APP_ID ?? '1:873321321204:android:2d44b7633102a17421c4a1'
 const BUNDLE = resolve(HERE, '..', 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
 const TESTER = process.env.FOOTPRINT_TESTER ?? 'maanindersinghsidhu@gmail.com'
 const NOTES =

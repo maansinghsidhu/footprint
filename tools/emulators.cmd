@@ -8,7 +8,7 @@ set JAVA_HOME=D:\Java\jdk21
 set PATH=%JAVA_HOME%\bin;%PATH%
 
 if "%GOOGLE_APPLICATION_CREDENTIALS%"=="" (
-  set GOOGLE_APPLICATION_CREDENTIALS=C:\Users\maani\Downloads\app3-57cc0-firebase-adminsdk-fbsvc-1627444441.json
+  set GOOGLE_APPLICATION_CREDENTIALS=C:\Users\maani\Downloads\maani-apps-firebase-adminsdk-fbsvc.json
 )
 
-call npx firebase emulators:start --only auth,firestore,hosting --project app3-57cc0
+call npx firebase emulators:start --only auth,firestore,hosting --project maani-apps

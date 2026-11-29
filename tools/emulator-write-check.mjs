@@ -30,10 +30,10 @@ import {
   createUserWithEmailAndPassword,
 } from 'firebase/auth'
 
-const PROJECT = 'app3-57cc0'
+const PROJECT = 'maani-apps'
 
 const app = initializeApp({
-  apiKey: 'AIzaSyBOBWSpq5Z3C5Pl1hIZY5OQGxFmvpW7k_o',
+  apiKey: 'AIzaSyDo9cosLNd5GqmRsfiPL55GXskdGb-UBsI',
   projectId: PROJECT,
   authDomain: `${PROJECT}.firebaseapp.com`,
 })

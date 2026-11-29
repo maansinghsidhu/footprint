@@ -13,10 +13,10 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const PROJECT = 'app3-57cc0'
+const PROJECT = 'maani-apps'
 const KEY =
   process.env.GOOGLE_APPLICATION_CREDENTIALS ??
-  'C:/Users/maani/Downloads/app3-57cc0-firebase-adminsdk-fbsvc-1627444441.json'
+  'C:/Users/maani/Downloads/maani-apps-firebase-adminsdk-fbsvc.json'
 
 const key = JSON.parse(readFileSync(resolve(KEY), 'utf8'))
 const rules = readFileSync(resolve(HERE, '..', 'firestore.rules'), 'utf8')

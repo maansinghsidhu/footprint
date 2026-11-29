@@ -28,7 +28,7 @@ import {
   limit,
 } from 'firebase/firestore'
 
-const PROJECT = 'app3-57cc0'
+const PROJECT = 'maani-apps'
 const AUTH = 'http://127.0.0.1:9099'
 const FIRESTORE = 'http://127.0.0.1:8080'
 const APP = 'http://127.0.0.1:4173'
@@ -70,7 +70,7 @@ const emulators = spawn(
       PATH: `D:\\Java\\jdk21\\bin;${process.env.PATH}`,
       GOOGLE_APPLICATION_CREDENTIALS:
         process.env.GOOGLE_APPLICATION_CREDENTIALS ??
-        'C:\\Users\\maani\\Downloads\\app3-57cc0-firebase-adminsdk-fbsvc-1627444441.json',
+        'C:\\Users\\maani\\Downloads\\maani-apps-firebase-adminsdk-fbsvc.json',
       VITE_USE_EMULATORS: '1',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -148,7 +148,7 @@ try {
 
   console.log('reading the profile back out of the cloud...')
   const app = initializeApp({
-    apiKey: 'AIzaSyBOBWSpq5Z3C5Pl1hIZY5OQGxFmvpW7k_o',
+    apiKey: 'AIzaSyDo9cosLNd5GqmRsfiPL55GXskdGb-UBsI',
     projectId: PROJECT,
     authDomain: `${PROJECT}.firebaseapp.com`,
   })
