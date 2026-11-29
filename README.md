@@ -237,34 +237,36 @@ browser at all.
 
 ## Firebase
 
-Project `app3-57cc0` (number `766263655663`).
+Project `maani-apps` (number `873321321204`). It is shared with Fence Planner
+Pro and Tile Planner Pro, and this app has its own resources inside it.
 
 | | |
 |---|---|
-| Web app | `1:766263655663:web:05841dd135bec527196f1a` |
+| Hosting site | `footprint-size` — https://footprint-size.web.app |
+| Firestore database | `footprint` |
+| Auth tenant | `footprint-size-bfe7d` |
+| Web app | `1:873321321204:web:0901e4e7275522d321c4a1` |
 | Browser key | limited to the Firebase APIs this app calls, and to the origins it is served from |
-| Hosting | `https://app3-57cc0.web.app` |
-| Firestore | `nam5` |
 
-There are no Cloud Functions and no bill. Everything the app does runs on
-the device, and the only thing in the project that costs anything is a
-login.
+There are no Cloud Functions and no bill for this app. Everything it does
+runs on the device, and the only thing that costs anything is a login.
+
+The tenant is what gives this app its own accounts. A user made in Fence
+Planner Pro is not a user here, and the rules refuse a token from another
+tenant even if it somehow reached this database.
 
 The service account key in `Downloads` is what the command line
 authenticates with, so there is no browser sign-in to do:
 
 ```bash
-$env:GOOGLE_APPLICATION_CREDENTIALS = "path\to\app3-57cc0-firebase-adminsdk-fbsvc-1627444441.json"
+$env:GOOGLE_APPLICATION_CREDENTIALS = "path\to\maani-apps-firebase-adminsdk-fbsvc.json"
 npm run deploy:hosting
 node tools/deploy-rules.mjs
 ```
 
-The project is set up by `node tools/setup-project.mjs`, which turns the
-services on, registers the web app and makes the browser key.
-
-Signing in with an email address is off in the project at the moment, which
-is one click in the Firebase console under Authentication. The app works
-without an account either way.
+The browser key is made by `node tools/setup-browser-keys.mjs`, and the
+tenant by `node tools/setup-tenants.mjs`. Signing in with an email address
+and a password is switched on for the tenant, so the account page works.
 
 ## The emulators
 
