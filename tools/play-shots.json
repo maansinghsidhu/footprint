@@ -1,0 +1,34 @@
+[
+  {
+    "name": "01-the-conversion",
+    "route": "convert",
+    "wait": 1200,
+    "steps": [
+      { "fill": "size", "value": "9", "after": 600 },
+      { "scrollTo": "out-us", "after": 500 }
+    ]
+  },
+  {
+    "name": "02-the-same-size-everywhere",
+    "route": "matrix",
+    "wait": 1200,
+    "steps": [
+      { "fill": "matrix-foot", "value": "27", "after": 700 }
+    ]
+  },
+  {
+    "name": "03-the-brands-charts",
+    "route": "charts",
+    "wait": 1200
+  },
+  {
+    "name": "04-measure-a-foot",
+    "route": "measure",
+    "wait": 1200
+  },
+  {
+    "name": "05-the-people",
+    "route": "people",
+    "wait": 1200
+  }
+]
