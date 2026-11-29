@@ -65,8 +65,9 @@ function parseNumber(value: unknown): number | null {
   if (typeof value !== 'string') return null
   const clean = value.trim()
   if (!clean) return null
+  // The whole match is the number: the pattern has no group in it.
   const plain = clean.match(/^-?\d+(?:\.\d+)?$/)
-  if (plain) return Number(plain[1])
+  if (plain) return Number(plain[0])
   const fraction = clean.match(/^(\d+)\s*\/\s*(\d+)$/)
   if (fraction) return Number(fraction[1]) / Number(fraction[2])
   return null
