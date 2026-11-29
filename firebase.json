@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "footprint-size",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "cleanUrls": true,
@@ -24,6 +25,7 @@
     ]
   },
   "firestore": {
+    "database": "footprint",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },

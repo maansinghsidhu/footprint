@@ -2,29 +2,33 @@ rules_version = '2';
 
 // Footprint - Firestore rules.
 //
+// These rules are for the `footprint` database, which is this app's own store
+// in the shared project. The other two apps have their own databases with
+// their own rules, so nothing here governs their data.
+//
 // Everything a user owns lives under their own uid. A user can read and
-// write only their own documents. The pro entitlement is never writable
-// from the client: it is set by a Cloud Function using the Admin SDK, which
-// bypasses these rules entirely.
+// write only their own documents.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isSignedIn() {
-      return request.auth != null;
+      // The account has to belong to this app's tenant. The project is shared
+      // with two other apps, each with its own pool of users, and only this
+      // app's users may use this app's data.
+      return request.auth != null
+             && request.auth.token.firebase.tenant == 'footprint-size-bfe7d';
     }
 
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Profile document. The client may update the display fields but must
-    // never be able to set the entitlement.
+    // Profile document. The client may update the display fields.
     match /users/{uid} {
       allow read: if isOwner(uid);
       allow create: if isOwner(uid);
       allow update: if isOwner(uid)
-                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pro'])
                     && request.resource.data.diff(resource.data).affectedKeys()
                        .hasOnly(['displayName', 'preferences', 'lastSeenAt']);
       allow delete: if isOwner(uid);
