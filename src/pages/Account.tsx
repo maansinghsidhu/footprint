@@ -738,7 +738,7 @@ export function AccountPage({
         className="card p-4"
         data-testid="developer-preview-section"
       >
-        <summary className="cursor-pointer select-none py-2 text-xs font-semibold uppercase tracking-wider text-ink-500 hover:text-ink-300">
+        <summary className="flex min-h-[44px] cursor-pointer select-none items-center py-2 text-xs font-semibold uppercase tracking-wider text-ink-500 hover:text-ink-300">
           Developer &amp; Plan Preview
         </summary>
         <div className="mt-3 space-y-3">

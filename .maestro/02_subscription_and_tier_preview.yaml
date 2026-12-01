@@ -34,7 +34,9 @@ appId: app.footprint.size
     element:
       text: "(?i).*Developer & Plan Preview.*"
     direction: DOWN
+- scroll
 - tapOn: "(?i).*Developer & Plan Preview.*"
+- scroll
 - scrollUntilVisible:
     element:
       text: "Free"

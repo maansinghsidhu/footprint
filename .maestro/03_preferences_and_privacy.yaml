@@ -18,6 +18,7 @@ appId: app.footprint.size
     element:
       text: "Privacy Policy"
     direction: DOWN
+- scroll
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
     visible: ".*Foot photographs never leave your phone.*"

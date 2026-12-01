@@ -59,10 +59,12 @@ export function LegalModal({
                 offline-first. All size conversions, brand chart lookups, and camera foot
                 measurements run directly on your device.
               </p>
+              <p className="font-semibold text-ink-100">
+                Foot photographs never leave your phone.
+              </p>
               <p>
-                <strong>Foot photographs never leave your phone.</strong> Images captured on the
-                Measure tab are processed locally in memory and are never uploaded or stored on any
-                server.
+                Images captured on the Measure tab are processed locally in memory and are never
+                uploaded or stored on any server.
               </p>
               {isFoss ? (
                 <p>
