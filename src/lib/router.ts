@@ -1,58 +1,70 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export type Route = 'convert' | 'measure' | 'charts' | 'matrix' | 'people' | 'account' | 'help'
+export type Route =
+  | 'convert'
+  | 'measure'
+  | 'charts'
+  | 'matrix'
+  | 'people'
+  | 'account'
+  | 'auth'
+  | 'subscription'
+  | 'help'
 
-const ROUTES: Route[] = ['convert', 'measure', 'charts', 'matrix', 'people', 'account', 'help']
+const ROUTES: Route[] = [
+  'convert',
+  'measure',
+  'charts',
+  'matrix',
+  'people',
+  'account',
+  'auth',
+  'subscription',
+  'help',
+]
 
 function parse(hash: string): Route {
   const clean = hash.replace(/^#\/?/, '').split('?')[0]
   return (ROUTES as string[]).includes(clean) ? (clean as Route) : 'convert'
 }
 
-/**
- * The hash router.
- *
- * It keeps the places the person has been, because Android's back button
- * has to walk back through the app before it leaves the app. The browser's
- * own back button does the same thing on its own.
- */
 export function useHashRoute(): {
   route: Route
   navigate: (route: Route) => void
-  /** Whether there is somewhere to go back to. */
   canGoBack: boolean
-  /** Go back one screen. */
   goBack: () => void
 } {
-  const [route, setRoute] = useState<Route>(() =>
+  const [history, setHistory] = useState<Route[]>(() => [
     parse(typeof window === 'undefined' ? '' : window.location.hash),
-  )
-  const [history, setHistory] = useState<Route[]>([])
+  ])
+
+  const route = history[history.length - 1] ?? 'convert'
 
   useEffect(() => {
-    const onChange = () => setRoute(parse(window.location.hash))
+    const target = `#/${route}`
+    if (typeof window !== 'undefined' && window.location.hash !== target) {
+      window.location.hash = target
+    }
+  }, [route])
+
+  useEffect(() => {
+    const onChange = () => {
+      const next = parse(window.location.hash)
+      setHistory((current) =>
+        current[current.length - 1] === next ? current : [...current, next],
+      )
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
 
-  const navigate = useCallback(
-    (next: Route) => {
-      setHistory((current) => (current[current.length - 1] === next ? current : [...current, next]))
-      window.location.hash = `#/${next}`
-      setRoute(next)
-    },
-    [],
-  )
-
-  const goBack = useCallback(() => {
-    setHistory((current) => {
-      if (current.length === 0) return current
-      const previous = current[current.length - 2] ?? 'convert'
-      window.location.hash = `#/${previous}`
-      setRoute(previous)
-      return current.slice(0, -1)
-    })
+  const navigate = useCallback((next: Route) => {
+    setHistory((current) => (current[current.length - 1] === next ? current : [...current, next]))
   }, [])
 
-  return { route, navigate, canGoBack: history.length > 0, goBack }
+  const goBack = useCallback(() => {
+    setHistory((current) => (current.length <= 1 ? current : current.slice(0, -1)))
+  }, [])
+
+  return { route, navigate, canGoBack: history.length > 1, goBack }
 }

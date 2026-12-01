@@ -1,0 +1,39 @@
+appId: app.footprint.size
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Footprint"
+    timeout: 15000
+- assertVisible: "Footprint"
+- assertVisible: "Your size"
+- takeScreenshot: "01-launch-convert"
+- tapOn: "Women"
+- assertVisible: "United States"
+- tapOn: "Men"
+- tapOn: "Measure"
+- extendedWaitUntil:
+    visible: ".*Set the foot up.*"
+    timeout: 5000
+- assertVisible: ".*Set the foot up.*"
+- takeScreenshot: "02-measure-tab"
+- tapOn: "Charts"
+- scrollUntilVisible:
+    element:
+      text: "The brands"
+    direction: DOWN
+- assertVisible: "The brands"
+- takeScreenshot: "03-charts-tab"
+- tapOn: "People"
+- extendedWaitUntil:
+    visible: "The people"
+    timeout: 5000
+- assertVisible: "The people"
+- takeScreenshot: "04-people-tab"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "App Preferences"
+    direction: DOWN
+- assertVisible: "App Preferences"
+- takeScreenshot: "05-settings-tab"

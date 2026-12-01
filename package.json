@@ -7,6 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:foss": "node tools/build-flavor.mjs foss",
+    "build:play": "node tools/build-flavor.mjs play",
+    "android:sync:foss": "node tools/build-flavor.mjs foss --sync",
+    "android:sync:play": "node tools/build-flavor.mjs play --sync",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
     "test:watch": "vitest",

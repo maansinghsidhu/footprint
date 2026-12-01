@@ -1,16 +1,20 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useHashRoute, type Route } from '@/lib/router'
 import { App as CapacitorApp } from '@capacitor/app'
 import { useConvert } from '@/state/ConvertContext'
 import { useAuth } from '@/auth/AuthContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { usePreferences } from '@/state/PreferencesContext'
 import { ConvertPage } from '@/pages/Convert'
 import { MeasurePage } from '@/pages/Measure'
 import { ChartsPage } from '@/pages/Charts'
 import { MatrixPage } from '@/pages/Matrix'
 import { PeoplePage } from '@/pages/People'
 import { AccountPage } from '@/pages/Account'
+import { AuthPage } from '@/pages/AuthPage'
+import { SubscriptionPage } from '@/pages/SubscriptionPage'
 import { HelpPage } from '@/pages/Help'
+import { LegalModal, type LegalDoc } from '@/components/LegalModal'
 import { Badge } from '@/components/ui'
 
 const TABS: { route: Route; label: string; icon: string }[] = [
@@ -46,160 +50,235 @@ const TABS: { route: Route; label: string; icon: string }[] = [
   },
   {
     route: 'account',
-    label: 'Account',
-    icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z',
+    label: 'Settings',
+    icon: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.02 7.02 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z',
   },
 ]
 
 const MOBILE_TABS: readonly Route[] = ['convert', 'measure', 'charts', 'people', 'account']
 
-/** The name of every screen, for screen readers. */
 const PAGE_TITLES: Record<Route, string> = {
   convert: 'Convert a size',
   measure: 'Measure a foot',
   charts: 'Size charts',
   matrix: 'Compare the brands',
   people: 'The people',
-  account: 'Account',
+  account: 'Settings',
+  auth: 'Account sign in',
+  subscription: 'Subscription & plan',
   help: 'Help',
 }
 
 export default function App() {
   const { route, navigate, canGoBack, goBack } = useHashRoute()
   const { chart } = useConvert()
-  const { user } = useAuth()
+  const { flavor, supportEmail, user } = useAuth()
   const { tier } = useEntitlements()
+  const { vibrate } = usePreferences()
+  const [legalDoc, setLegalDoc] = useState<LegalDoc | null>(null)
 
-  // Android's back button walks back through the app before it leaves the
-  // app, which is what a person expects of a back button.
+  const go = (next: Route) => {
+    vibrate()
+    navigate(next)
+  }
+
+  const navStateRef = useRef({ canGoBack, goBack, legalDoc, navigate })
   useEffect(() => {
-    let listener: { remove: () => void } | undefined
+    navStateRef.current = { canGoBack, goBack, legalDoc, navigate }
+  }, [canGoBack, goBack, legalDoc, navigate])
+
+  useEffect(() => {
+    let backListener: { remove: () => void } | undefined
+    let urlListener: { remove: () => void } | undefined
     let cancelled = false
 
     void CapacitorApp.addListener('backButton', () => {
-      if (canGoBack) {
-        goBack()
+      const state = navStateRef.current
+      if (state.legalDoc) {
+        setLegalDoc(null)
+        return
+      }
+      if (state.canGoBack) {
+        state.goBack()
         return
       }
       void CapacitorApp.exitApp()
     }).then((handle) => {
       if (cancelled) handle.remove()
-      else listener = handle
+      else backListener = handle
+    })
+
+    void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      const target = url.replace(/^app\.footprint\.size:\/\//, '').replace(/^\/+/, '')
+      if (target === 'measure' || target === 'charts' || target === 'people') {
+        navStateRef.current.navigate(target)
+      }
+    }).then((handle) => {
+      if (cancelled) handle.remove()
+      else urlListener = handle
     })
 
     return () => {
       cancelled = true
-      listener?.remove()
+      backListener?.remove()
+      urlListener?.remove()
     }
-  }, [canGoBack, goBack])
+  }, [])
 
   return (
     <div className="min-h-dvh bg-ink-950">
       <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <button
             type="button"
-            onClick={() => navigate('convert')}
-            className="flex items-center gap-2 text-left"
+            onClick={() => go('convert')}
+            className="flex min-h-[44px] items-center gap-2 text-left"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-sole-500 text-[#fffdf9] shadow-xs">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sole-500 text-[var(--color-sole-on-accent)] shadow-xs">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7 3c2.5 0 4 2 4 5 0 2.5-.5 4-1 5.5-.4 1.2-.6 2-.6 3 0 2 1 2.5 2 2.5h3c1 0 1.6-.6 1.6-2V6h2v11c0 2.4-1.6 4-3.8 4H9c-2.8 0-4-1.8-4-4 0-1.6.4-2.7 1-4C6.8 11.4 7 10 7 8.5 7 5.5 5.5 3 3 3v2h4Z" />
               </svg>
             </span>
-            <span className="leading-tight">
-              <span className="block font-serif text-base font-bold tracking-tight text-ink-100">
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate font-serif text-base font-bold tracking-tight text-ink-100">
                 Footprint
               </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-sole-400">
+              <span className="block truncate text-[10px] font-semibold uppercase tracking-widest text-sole-400">
                 Brannock Ledger
               </span>
             </span>
           </button>
 
           <div className="ml-auto flex items-center gap-2">
-            <Badge tone="neutral" className="hidden sm:inline-flex">
+            <Badge tone="neutral" className="hidden max-w-[10rem] truncate sm:inline-flex">
               {chart.brand}
             </Badge>
-            {tier === 'free' && <Badge tone="warn">Free preview</Badge>}
+            {tier === 'free' && (
+              <button
+                type="button"
+                onClick={() => go('subscription')}
+                className="inline-flex min-h-[44px] items-center rounded-full"
+                aria-label="Free Plan — manage subscription"
+              >
+                <Badge tone="warn">Free Plan</Badge>
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => navigate('help')}
+              onClick={() => go('help')}
               aria-label="Help"
               data-testid="nav-mobile-help"
-              className={`grid h-7 w-7 place-items-center rounded-full border text-xs font-bold md:hidden ${
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border text-xs font-bold md:hidden ${
                 route === 'help'
                   ? 'border-sole-500 bg-sole-500/15 text-sole-400'
-                  : 'border-ink-700 bg-ink-850 text-ink-400'
+                  : 'border-ink-700 bg-ink-850 text-ink-300'
               }`}
             >
               ?
             </button>
             {user && (
-              <Badge tone="neutral" className="hidden max-w-[11rem] sm:inline-flex">
-                <span className="min-w-0 truncate">{user.email}</span>
-              </Badge>
+              <button
+                type="button"
+                onClick={() => go('account')}
+                className="hidden min-h-[44px] items-center sm:inline-flex"
+              >
+                <Badge tone="neutral" className="max-w-[11rem]">
+                  <span className="min-w-0 truncate">{user.email ?? user.displayName}</span>
+                </Badge>
+              </button>
             )}
 
-            <nav className="hidden items-center gap-1 md:flex">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.route}
-                  type="button"
-                  onClick={() => navigate(tab.route)}
-                  aria-current={route === tab.route ? 'page' : undefined}
-                  data-testid={`nav-${tab.route}`}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    route === tab.route
-                      ? 'bg-ink-800 text-ink-100'
-                      : 'text-ink-400 hover:text-ink-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+              {TABS.map((tab) => {
+                const active =
+                  route === tab.route ||
+                  (tab.route === 'account' && (route === 'auth' || route === 'subscription'))
+                return (
+                  <button
+                    key={tab.route}
+                    type="button"
+                    onClick={() => go(tab.route)}
+                    aria-current={active ? 'page' : undefined}
+                    data-testid={`nav-${tab.route}`}
+                    className={`inline-flex min-h-[44px] items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      active ? 'bg-ink-800 text-ink-100' : 'text-ink-400 hover:text-ink-200'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                )
+              })}
             </nav>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 md:pb-12">
+        <h1 className="sr-only">Footprint, a shoe size converter</h1>
+        <span className="sr-only">{PAGE_TITLES[route]}</span>
+
         {route === 'convert' && <ConvertPage />}
-        {route === 'measure' && <MeasurePage onNavigate={(r) => navigate(r)} />}
-        {route === 'charts' && <ChartsPage onNavigate={(r) => navigate(r)} />}
-        {route === 'matrix' && <MatrixPage />}
-        {route === 'people' && <PeoplePage />}
+        {route === 'measure' && <MeasurePage onNavigate={go} />}
+        {route === 'charts' && <ChartsPage onNavigate={go} />}
+        {route === 'matrix' && <MatrixPage onNavigate={go} />}
+        {route === 'people' && <PeoplePage onNavigate={go} />}
         {route === 'help' && <HelpPage />}
-        {route === 'account' && <AccountPage onNavigate={(r) => navigate(r)} />}
+        {route === 'account' && <AccountPage onNavigate={go} onOpenLegal={setLegalDoc} />}
+        {route === 'auth' && (
+          <AuthPage
+            onNavigate={go}
+            onContinueOffline={() => (canGoBack ? goBack() : go('convert'))}
+          />
+        )}
+        {route === 'subscription' && (
+          <SubscriptionPage onNavigate={go} onOpenLegal={setLegalDoc} />
+        )}
       </main>
 
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        aria-label="Mobile navigation"
+      >
         <div className="grid grid-cols-5">
-          {TABS.filter((tab) => (MOBILE_TABS as readonly string[]).includes(tab.route)).map((tab) => {
-            const active = route === tab.route
-            return (
-              <button
-                key={tab.route}
-                type="button"
-                onClick={() => navigate(tab.route)}
-                aria-current={active ? 'page' : undefined}
-                data-testid={`nav-mobile-${tab.route}`}
-                className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] font-semibold transition-colors ${
-                  active ? 'text-sole-400' : 'text-ink-400'
-                }`}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d={tab.icon} />
-                </svg>
-                {tab.label}
-              </button>
-            )
-          })}
+          {TABS.filter((tab) => (MOBILE_TABS as readonly string[]).includes(tab.route)).map(
+            (tab) => {
+              const active =
+                route === tab.route ||
+                (tab.route === 'account' && (route === 'auth' || route === 'subscription'))
+              return (
+                <button
+                  key={tab.route}
+                  type="button"
+                  onClick={() => go(tab.route)}
+                  aria-current={active ? 'page' : undefined}
+                  data-testid={`nav-mobile-${tab.route}`}
+                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-semibold transition-colors ${
+                    active ? 'text-sole-400' : 'text-ink-400'
+                  }`}
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d={tab.icon} />
+                  </svg>
+                  <span className="max-w-full truncate">{tab.label}</span>
+                </button>
+              )
+            },
+          )}
         </div>
       </nav>
 
-      <h1 className="sr-only">Footprint, a shoe size converter</h1>
-      <span className="sr-only">{PAGE_TITLES[route]}</span>
+      <LegalModal
+        doc={legalDoc}
+        isFoss={flavor === 'foss'}
+        supportEmail={supportEmail}
+        onClose={() => setLegalDoc(null)}
+      />
     </div>
   )
 }

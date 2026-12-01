@@ -24,10 +24,10 @@ import { Badge, Card } from '@/components/ui'
 export function ChartsPage({
   onNavigate,
 }: {
-  onNavigate: (route: 'convert' | 'matrix') => void
+  onNavigate: (route: 'convert' | 'matrix' | 'subscription') => void
 }) {
   const { setChartId, setCategory } = useConvert()
-  const { entitlements, setTier } = useEntitlements()
+  const { entitlements } = useEntitlements()
   const [pack, setPack] = useState<PackId>('athletic')
   const [search, setSearch] = useState('')
 
@@ -156,16 +156,16 @@ export function ChartsPage({
         {!entitlements.brandPacks && (
           <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
             <p className="text-xs leading-relaxed text-ink-300">
-              In Free preview, the standard scales and the Everyday pack stay unlocked; specialty
-              brand packs require Pro preview.
+              On the Free plan, standard scales and the Everyday pack stay unlocked; specialty brand
+              packs are included in Footprint Pro.
             </p>
             <button
               type="button"
               className="btn btn-primary mt-2"
-              data-testid="switch-pro-preview"
-              onClick={() => setTier('pro')}
+              data-testid="upgrade-from-charts"
+              onClick={() => onNavigate('subscription')}
             >
-              Switch to Pro preview
+              View Pro Plans
             </button>
           </div>
         )}
@@ -196,7 +196,7 @@ export function ChartsPage({
         </p>
       </Card>
 
-      <UserCharts />
+      <UserCharts onNavigate={onNavigate} />
     </div>
   )
 }
@@ -208,9 +208,13 @@ export function ChartsPage({
  * read them without a browser. So the person who knows the chart can put it
  * in, with the address it came from and a photograph of the label.
  */
-function UserCharts() {
-  const { userCharts, addUserChart, removeUserChart, setChartId, setCategory } = useConvert()
-  const { entitlements, setTier } = useEntitlements()
+function UserCharts({
+  onNavigate,
+}: {
+  onNavigate: (route: 'convert' | 'matrix' | 'subscription') => void
+}) {
+  const { userCharts, addUserChart, removeUserChart, selectChart } = useConvert()
+  const { entitlements } = useEntitlements()
 
   const [brand, setBrand] = useState('')
   const [rows, setRows] = useState('')
@@ -223,15 +227,15 @@ function UserCharts() {
     return (
       <Card title="Add a chart of your own">
         <p className="text-sm text-ink-300">
-          Adding custom brand charts is paused in Free preview.
+          Adding custom brand charts requires Footprint Pro.
         </p>
         <button
           type="button"
           className="btn btn-primary mt-3"
-          data-testid="switch-pro-preview"
-          onClick={() => setTier('pro')}
+          data-testid="upgrade-custom-charts"
+          onClick={() => onNavigate('subscription')}
         >
-          Switch to Pro preview
+          View Pro Plans
         </button>
       </Card>
     )
@@ -396,8 +400,8 @@ function UserCharts() {
                   type="button"
                   className="btn btn-ghost"
                   onClick={() => {
-                    setChartId(`user-${one.id}`)
-                    setCategory(one.category)
+                    selectChart(one.category, `user-${one.id}`)
+                    onNavigate('convert')
                   }}
                 >
                   Use

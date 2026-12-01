@@ -1,0 +1,21 @@
+Most size converters take a US 9 and give you a European 42. That is not a conversion. It is a guess about what a US 9 means, and the guess is different in every brand and in every country, because the scales are not the same size: the European scale moves in halves, the American and British ones in thirds of an inch, and they do not line up with each other.
+
+Footprint converts a size into the length of foot it fits, and reads that length in every other scale. When one size covers more than one size in another scale, it says so instead of picking one.
+
+What it does
+• Every system: United States, United Kingdom, European, centimetres, inches, Brazil and Japan.
+• Every person: men, women, children and unisex, each on the scales that are used for them. The children's scale is the one a Brannock device measures, and the one the shops write, which are not the same numbering.
+• The length of foot as well as the size. Type a size, or type the length of the foot, and get the same answer either way.
+• The range, not just the number. A size fits a stretch of foot, and the app shows the stretch, in centimetres and in inches.
+• The brands' own charts. 126 brands are known, and 38 of them have the chart the brand itself publishes, read from the brand's own size page, with the address it came from and the day it was read. The rest use the market table, and the app says which one it is using, every time.
+• The same size in every brand. One foot, every brand's answer, and the disagreements called out. That is the whole point of the app.
+• Measure a foot from a photograph. Put a bank card beside it on a piece of paper, take the picture, and the app measures the foot to about a millimetre. The heel and the toe are marks on the picture that can be moved by hand, because a finger is surer than any algorithm.
+• The people in your household. Their two feet, and the sizes they wear, with a photograph of the label kept beside it. That is the question a person actually has when the 9 in one shop does not fit the 9 in another.
+
+Everything runs on the phone. The charts are in the app and the calculation runs on the device, so it works with no account and no signal. The picture is never sent anywhere, and no photograph of your feet ever leaves the phone.
+
+Every number the app gives comes from a rule, and the tables are worked out from the rules, so a table and the rule it came from cannot disagree. The European scale is one and a half times the centimetres plus two. The British and American scales are a third of an inch of foot from an offset. The Japanese scale is the length of the foot in centimetres.
+
+No account is needed. An account only syncs the people and the charts you have added between devices.
+
+Free to use, 100% offline-first, zero ads and zero trackers.

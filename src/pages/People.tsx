@@ -3,6 +3,8 @@ import { SYSTEMS, SYSTEM_LABELS, chartForBrand, type System } from '@/engine'
 import { useProfiles } from '@/lib/useProfiles'
 import { useAuth } from '@/auth/AuthContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { usePreferences } from '@/state/PreferencesContext'
+import { formatLength } from '@/lib/preferences'
 import {
   newProfile,
   decidingFoot,
@@ -12,7 +14,6 @@ import {
 } from '@/lib/profiles'
 import { shrinkPhoto } from '@/lib/photo'
 import { Badge, Card } from '@/components/ui'
-import { round } from '@/engine'
 
 /**
  * The people.
@@ -21,7 +22,11 @@ import { round } from '@/engine'
  * they wear. The measurements are the ones the camera took, and the sizes
  * are what the labels in their shoes say.
  */
-export function PeoplePage() {
+export function PeoplePage({
+  onNavigate,
+}: {
+  onNavigate?: (route: 'subscription') => void
+}) {
   const { profiles, syncState, save, remove } = useProfiles()
   const { user } = useAuth()
   const { entitlements, setTier } = useEntitlements()
@@ -61,16 +66,16 @@ export function PeoplePage() {
         {!entitlements.profiles && (
           <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
             <p className="text-xs leading-relaxed text-ink-300">
-              Saved people profiles and household label photos are paused in Free preview. Everything
-              else stays unlocked.
+              Saved people profiles and household label photos are included in Footprint Pro.
+              Everything else stays unlocked.
             </p>
             <button
               type="button"
               className="btn btn-primary mt-2"
-              data-testid="switch-pro-preview"
-              onClick={() => setTier('pro')}
+              data-testid="upgrade-people"
+              onClick={() => (onNavigate ? onNavigate('subscription') : setTier('pro'))}
             >
-              Switch to Pro preview
+              View Pro Plans
             </button>
           </div>
         )}
@@ -135,6 +140,7 @@ function PersonCard({
   onSave: (profile: Profile) => void
   onRemove: (id: string) => void
 }) {
+  const { preferences } = usePreferences()
   const deciding = decidingFoot(profile)
 
   return (
@@ -161,7 +167,8 @@ function PersonCard({
 
       {deciding && (
         <p className="mt-3 text-sm text-ink-300" data-testid={`deciding-${profile.id}`}>
-          The size is worked out from the longer foot, which is {round(deciding.lengthMm / 10, 1)} cm.
+          The size is worked out from the longer foot, which is{' '}
+          {formatLength(deciding.lengthMm, preferences.lengthUnit).primary}.
         </p>
       )}
 
@@ -212,16 +219,18 @@ function FootFigure({
   foot: SavedFoot | undefined
   testId: string
 }) {
+  const { preferences } = usePreferences()
+  const formatted = foot ? formatLength(foot.lengthMm, preferences.lengthUnit) : null
+  const widthFormatted =
+    foot && foot.widthMm ? formatLength(foot.widthMm, preferences.lengthUnit) : null
   return (
     <div className="border-b border-ink-800 py-2" data-testid={testId}>
       <span className="text-sm text-ink-400">{label}</span>
-      {foot ? (
+      {foot && formatted ? (
         <span className="mt-1 block">
-          <span className="tnum text-lg font-bold text-ink-100">
-            {round(foot.lengthMm / 10, 1)} cm
-          </span>
+          <span className="tnum text-lg font-bold text-ink-100">{formatted.primary}</span>
           <span className="ml-2 text-xs text-ink-500">
-            {foot.widthMm ? `${round(foot.widthMm / 10, 1)} cm wide` : 'width not measured'}
+            {widthFormatted ? `${widthFormatted.primary} wide` : 'width not measured'}
             {', measured '}
             {new Date(foot.measuredAt).toLocaleDateString()}
           </span>

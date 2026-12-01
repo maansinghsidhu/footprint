@@ -286,7 +286,7 @@ npm run emulators
 The emulators need Java 21 or newer, and this machine has a Java 17 first
 on the path, so `tools/emulators.cmd` puts the right one in front before it
 starts anything. Point the app at the emulators with `VITE_USE_EMULATORS=1`
-in `.env`, which is already wired up in `src/firebase.ts`.
+in `.env`, which is wired up in `src/play/firebase.ts` and `src/foss/`.
 
 ## The people
 
@@ -350,10 +350,8 @@ The bundle needs the project linked to a Play developer account, and the
 project is not, so what goes to App Distribution is the signed APK. It is
 the same code and the same key.
 
-## What is not built yet
+## Tiers, Settings, and Flavors
 
-The paid tier is not built. There is one file that decides what is
-unlocked, `src/lib/entitlements.ts`, and everything is free in it today.
-
-The Android app is the same code in a webview, with the camera permission
-and the rest.
+- **Free vs Pro Tiers:** Managed via `src/lib/entitlements.ts`, supporting Free offline usage and Pro cloud sync/profiles.
+- **Settings Hub & Account Sync:** Found under **Settings -> Account & Cloud Sync**, featuring account creation, cloud sync, offline-first local JSON backup/restore, and **Delete Account** with re-authentication.
+- **Dual Flavors (`foss` and `play`):** Complete separation of FOSS (tracker-free) and Play builds, complete with Fastlane metadata and store assets.

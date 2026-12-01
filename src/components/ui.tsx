@@ -5,10 +5,12 @@ export type Tone = 'neutral' | 'accent' | 'good' | 'warn'
 export function Badge({
   tone = 'neutral',
   className = '',
+  testId,
   children,
 }: {
   tone?: Tone
   className?: string
+  testId?: string
   children: ReactNode
 }) {
   const tones: Record<Tone, string> = {
@@ -19,6 +21,7 @@ export function Badge({
   }
   return (
     <span
+      data-testid={testId}
       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]} ${className}`}
     >
       {children}
@@ -38,7 +41,7 @@ export function Card({
   return (
     <section className="card p-4">
       {(title || action) && (
-        <header className="mb-3 flex items-center justify-between gap-2">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-sm font-bold text-ink-100">{title}</h2>}
           {action}
         </header>
@@ -50,9 +53,6 @@ export function Card({
 
 /**
  * A set of buttons where one is picked.
- *
- * It is a group of buttons rather than a list box, because the options are
- * short and the picked one has to be obvious at a glance.
  */
 export function Segmented<T extends string>({
   value,
@@ -71,7 +71,7 @@ export function Segmented<T extends string>({
     <div>
       {label && <span className="label">{label}</span>}
       <div
-        className="inline-flex w-full rounded-lg border border-ink-700 bg-ink-850 p-0.5"
+        className="flex w-full flex-wrap gap-0.5 rounded-lg border border-ink-700 bg-ink-850 p-0.5"
         role="group"
         aria-label={label}
         data-testid={testId}
@@ -83,7 +83,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             aria-pressed={value === option.value}
             data-testid={`${testId ?? 'segment'}-${option.value}`}
-            className={`flex-1 rounded-md px-2 py-1.5 text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-[4.5rem] flex-1 rounded-md px-2.5 py-2 text-sm font-semibold transition-colors ${
               value === option.value
                 ? 'bg-ink-700 text-ink-100'
                 : 'text-ink-400 hover:text-ink-200'
@@ -110,7 +110,7 @@ export function Figure({
   testId?: string
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-ink-800 py-2 last:border-0">
+    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink-800 py-2 last:border-0">
       <span className="text-sm text-ink-400">{label}</span>
       <span className="text-right">
         <span className="tnum text-lg font-bold text-ink-100" data-testid={testId}>

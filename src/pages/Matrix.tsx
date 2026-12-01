@@ -1,23 +1,27 @@
 import { useMemo, useState } from 'react'
-import { BRANDS, chartForBrand, convertFootLength, type SizeChart } from '@/engine'
+import { BRANDS, chartForBrand, convertFootLength, round, type SizeChart } from '@/engine'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { usePreferences } from '@/state/PreferencesContext'
+import { formatLength } from '@/lib/preferences'
 import { Badge, Card } from '@/components/ui'
-import { round } from '@/engine'
 
-/**
- * The same size in every brand.
- *
- * This is the reason the app exists. A foot of a given length is a
- * different size in different brands, and when the brands disagree the app
- * says so rather than picking one.
- */
-export function MatrixPage() {
+export function MatrixPage({
+  onNavigate,
+}: {
+  onNavigate?: (route: 'subscription') => void
+}) {
   const { chart, conversion } = useConvert()
   const { entitlements, setTier } = useEntitlements()
-  const [footMm, setFootMm] = useState(() => conversion?.row.minMm ?? 270)
+  const { preferences } = usePreferences()
+  const unit = preferences.lengthUnit
 
-  /** The brands with a chart of their own, and what they say. */
+  const [footMm, setFootMm] = useState(() => conversion?.row.minMm ?? 270)
+  const [footText, setFootText] = useState<string>(() => {
+    const mm = conversion?.row.minMm ?? 270
+    return String(round(unit === 'in' ? mm / 25.4 : mm / 10, unit === 'in' ? 2 : 1))
+  })
+
   const rows = useMemo(() => {
     const seen = new Set<string>()
     const answer: {
@@ -52,7 +56,6 @@ export function MatrixPage() {
     return answer
   }, [footMm])
 
-  /** The brands that say something different from the others. */
   const disagreements = useMemo(() => {
     const bySize = new Map<string, string[]>()
     for (const row of rows) {
@@ -69,16 +72,16 @@ export function MatrixPage() {
     return (
       <Card title="Your size in every brand">
         <p className="text-sm text-ink-300">
-          Comparing your foot length across all 38 brand-specific size charts is paused in Free
-          preview.
+          Comparing your foot length across all 38 brand-specific size charts is included in
+          Footprint Pro.
         </p>
         <button
           type="button"
           className="btn btn-primary mt-3"
-          data-testid="switch-pro-preview"
-          onClick={() => setTier('pro')}
+          data-testid="upgrade-matrix"
+          onClick={() => (onNavigate ? onNavigate('subscription') : setTier('pro'))}
         >
-          Switch to Pro preview
+          View Pro Plans
         </button>
       </Card>
     )
@@ -91,17 +94,23 @@ export function MatrixPage() {
         action={<Badge tone={sizes.size > 1 ? 'warn' : 'good'}>{sizes.size} sizes</Badge>}
       >
         <label className="label" htmlFor="matrix-foot">
-          The length of the foot, in centimetres
+          {unit === 'in'
+            ? 'The length of the foot, in inches'
+            : 'The length of the foot, in centimetres'}
         </label>
         <input
           id="matrix-foot"
           className="field"
           data-testid="matrix-foot"
           inputMode="decimal"
-          value={round(footMm / 10, 1)}
+          value={footText}
           onChange={(event) => {
-            const value = Number(event.target.value.replace(',', '.'))
-            if (Number.isFinite(value) && value > 0) setFootMm(value * 10)
+            const text = event.target.value
+            setFootText(text)
+            const value = Number(text.replace(',', '.'))
+            if (Number.isFinite(value) && value > 0) {
+              setFootMm(value * (unit === 'in' ? 25.4 : 10))
+            }
           }}
         />
 
@@ -148,7 +157,7 @@ export function MatrixPage() {
                   <td className="tnum py-2 pr-4">{row.uk}</td>
                   <td className="tnum py-2 pr-4">{row.eu}</td>
                   <td className="tnum py-2 text-ink-400">
-                    {round((row.chart.rows[0]?.minMm ?? 0) / 10, 1)} cm and up
+                    {formatLength(row.chart.rows[0]?.minMm ?? 0, unit).primary} and up
                   </td>
                 </tr>
               ))}
@@ -156,8 +165,8 @@ export function MatrixPage() {
           </table>
         </div>
         <p className="mt-3 text-xs text-ink-500">
-          The brands' own charts, each read from the brand's own size page. The chart being used
-          right now is {chart.label}.
+          The brands&apos; own charts, each read from the brand&apos;s own size page. The chart
+          being used right now is {chart.label}.
         </p>
       </Card>
     </div>

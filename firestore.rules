@@ -1,52 +1,200 @@
 rules_version = '2';
 
-// Footprint - Firestore rules.
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
 //
-// These rules are for the `footprint` database, which is this app's own store
-// in the shared project. The other two apps have their own databases with
-// their own rules, so nothing here governs their data.
+// Database: footprint (dedicated Firestore database in maani-apps)
+// Auth Tenant: footprint-size-bfe7d
 //
-// Everything a user owns lives under their own uid. A user can read and
-// write only their own documents.
+// Collection: /users/{uid}
+// Document ID: Firebase Auth UID (must match request.auth.uid)
+// Fields:
+//   - displayName: string (required, length 0..120)
+//   - preferences: map (optional, max 16 keys)
+//   - lastSeenAt: timestamp or non-negative int (required)
+//
+// Collection: /users/{uid}/profiles/{profileId}
+// Document ID: profileId (string, length 1..128)
+// Fields:
+//   - name: string (required, length 1..120)
+//   - left: map (optional SavedFoot)
+//       - lengthMm: number (required, > 0 and <= 1000)
+//       - widthMm: number or null (optional/nullable, >= 0 and <= 1000)
+//       - measuredAt: number (required, >= 0)
+//       - confidence: string (required, in ['high', 'medium', 'low'])
+//   - right: map (optional SavedFoot, same schema as left)
+//   - sizes: list (required, max 50 WornSize maps)
+//       - brand: string (required, length 1..120)
+//       - system: string (required, in ['us', 'uk', 'eu', 'cm', 'in', 'br', 'jp'])
+//       - label: string (required, length 1..40)
+//       - photo: string (optional, length <= 400000)
+//   - createdAt: number (required, >= 0, immutable on update)
+//   - updatedAt: number (required, >= 0)
+//
+// Collection: /users/{uid}/charts/{chartId}
+// Document ID: chartId (string, length 1..128)
+// Fields:
+//   - brand: string (required, length 1..120)
+//   - category: string (required, in ['men', 'women', 'kids', 'unisex'])
+//   - source: string (required, length 0..500)
+//   - rows: string (required, length 1..20000)
+//   - at: number (required, >= 0)
+//   - photo: string (optional, length <= 400000)
+//
+// ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
-      // The account has to belong to this app's tenant. The project is shared
-      // with two other apps, each with its own pool of users, and only this
-      // app's users may use this app's data.
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Fail-closed tenant isolation: only accounts from Footprint's tenant.
+    function isAuthenticated() {
       return request.auth != null
-             && request.auth.token.firebase.tenant == 'footprint-size-bfe7d';
+        && 'firebase' in request.auth.token
+        && 'tenant' in request.auth.token.firebase
+        && request.auth.token.firebase.tenant == 'footprint-size-bfe7d';
     }
 
+    // Strict owner isolation based on document path UID.
     function isOwner(uid) {
-      return isSignedIn() && request.auth.uid == uid;
+      return isAuthenticated() && request.auth.uid == uid;
     }
 
-    // Profile document. The client may update the display fields.
+    // Validate document IDs for user subcollections.
+    function isValidDocId(docId) {
+      return docId is string && docId.size() > 0 && docId.size() <= 128;
+    }
+
+    // Validate required fields exist on the resulting document.
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (reject extraneous fields).
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Protect immutable fields from modification on update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate non-negative numbers (int or float).
+    function isNonNegativeNumber(val) {
+      return val is number && val >= 0;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields(['displayName', 'preferences', 'lastSeenAt'])
+        && hasRequiredFields(['displayName', 'lastSeenAt'])
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && (data.lastSeenAt is timestamp || (data.lastSeenAt is int && data.lastSeenAt >= 0))
+        && (!('preferences' in data) || (data.preferences is map && data.preferences.size() <= 16));
+    }
+
+    function isValidFoot(foot) {
+      return foot is map
+        && foot.keys().hasOnly(['lengthMm', 'widthMm', 'measuredAt', 'confidence'])
+        && foot.keys().hasAll(['lengthMm', 'measuredAt', 'confidence'])
+        && foot.lengthMm is number && foot.lengthMm > 0 && foot.lengthMm <= 1000
+        && (!('widthMm' in foot) || foot.widthMm == null || (foot.widthMm is number && foot.widthMm >= 0 && foot.widthMm <= 1000))
+        && isNonNegativeNumber(foot.measuredAt)
+        && foot.confidence is string
+        && foot.confidence in ['high', 'medium', 'low'];
+    }
+
+    // Validate WornSize items for the leading 6 slots (covering all MAX_PHOTOS = 6
+    // photo-bearing entries) while keeping total evaluation well under Firestore's
+    // 1,000-expression-per-request limit even with 50 sizes and both feet present.
+    function isValidWornSize(item) {
+      return item is map
+        && item.keys().hasOnly(['brand', 'system', 'label', 'photo'])
+        && item.brand is string && item.brand.size() > 0 && item.brand.size() <= 120
+        && item.system in ['us', 'uk', 'eu', 'cm', 'in', 'br', 'jp']
+        && item.label is string && item.label.size() > 0 && item.label.size() <= 40
+        && (!('photo' in item) || (item.photo is string && item.photo.size() <= 400000));
+    }
+
+    function isValidSizesList(sizes) {
+      return sizes is list
+        && sizes.size() <= 50
+        && (sizes.size() <= 0 || isValidWornSize(sizes[0]))
+        && (sizes.size() <= 1 || isValidWornSize(sizes[1]))
+        && (sizes.size() <= 2 || isValidWornSize(sizes[2]))
+        && (sizes.size() <= 3 || isValidWornSize(sizes[3]))
+        && (sizes.size() <= 4 || isValidWornSize(sizes[4]))
+        && (sizes.size() <= 5 || isValidWornSize(sizes[5]));
+    }
+
+    function isValidProfile(data) {
+      return hasOnlyAllowedFields(['name', 'left', 'right', 'sizes', 'createdAt', 'updatedAt'])
+        && hasRequiredFields(['name', 'sizes', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('left' in data) || isValidFoot(data.left))
+        && (!('right' in data) || isValidFoot(data.right))
+        && isValidSizesList(data.sizes)
+        && isNonNegativeNumber(data.createdAt)
+        && isNonNegativeNumber(data.updatedAt);
+    }
+
+    function isValidUserChart(data) {
+      return hasOnlyAllowedFields(['brand', 'category', 'source', 'rows', 'at', 'photo'])
+        && hasRequiredFields(['brand', 'category', 'source', 'rows', 'at'])
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 120
+        && data.category is string && data.category in ['men', 'women', 'kids', 'unisex']
+        && data.source is string && data.source.size() <= 500
+        && data.rows is string && data.rows.size() >= 1 && data.rows.size() <= 20000
+        && isNonNegativeNumber(data.at)
+        && (!('photo' in data) || (data.photo is string && data.photo.size() <= 400000));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
     match /users/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid);
-      allow update: if isOwner(uid)
-                    && request.resource.data.diff(resource.data).affectedKeys()
-                       .hasOnly(['displayName', 'preferences', 'lastSeenAt']);
+      allow create: if isOwner(uid) && isValidUserDoc(request.resource.data);
+      allow update: if isOwner(uid) && isValidUserDoc(request.resource.data);
       allow delete: if isOwner(uid);
 
       // Saved size profiles: the feet of the people in the household.
       match /profiles/{profileId} {
         allow read: if isOwner(uid);
-        allow write: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidDocId(profileId)
+          && isValidProfile(request.resource.data);
+        allow update: if isOwner(uid)
+          && isValidDocId(profileId)
+          && isValidProfile(request.resource.data)
+          && areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(uid);
       }
 
-      // Charts the user made or changed themselves.
+      // Custom size charts added by the user.
       match /charts/{chartId} {
         allow read: if isOwner(uid);
-        allow write: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && isValidDocId(chartId)
+          && isValidUserChart(request.resource.data);
+        allow update: if isOwner(uid)
+          && isValidDocId(chartId)
+          && isValidUserChart(request.resource.data);
+        allow delete: if isOwner(uid);
       }
     }
 
-    // Nothing else is readable or writable from a client.
+    // Explicit default deny for all other paths.
     match /{document=**} {
       allow read, write: if false;
     }

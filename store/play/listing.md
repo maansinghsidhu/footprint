@@ -7,7 +7,7 @@ folder are 1080x1920, which is the 9:16 phone format Play asks for.
 
 | Field | Value |
 | --- | --- |
-| App name | Footprint |
+| App name | Footprint: Shoe Size & Measure |
 | Package name | `app.footprint.size` |
 | Default language | English (United Kingdom) |
 | Category | Tools or Shopping (Tools suits it best) |
@@ -23,7 +23,7 @@ folder are 1080x1920, which is the 9:16 phone format Play asks for.
 80 characters is the limit.
 
 ```
-Convert a shoe size to every system, and measure a foot with your phone.
+Convert US/UK/EU/BR/JP shoe sizes, compare 126 brands & measure feet by camera.
 ```
 
 ## Full description
@@ -109,8 +109,8 @@ First release.
    on the phone and never uploaded. Nothing is shared with anybody else and
    nothing is sold. Mark data as encrypted in transit (it is) and as deletable
    (the user can delete a person or a chart in the app, and can delete their
-   account and all synced Firebase data directly from the **Account** screen
-   via **Delete account**).
+   account and all synced Firebase data directly from **Settings** -> **Account & Cloud Sync**
+   via **Delete Account**).
 3. **Content rating questionnaire.** Nobody under 13 is targeted, there is no
    user interaction that needs a rating, and there are no ads.
 4. **App access.** All of it works without a sign in, so the credentials
