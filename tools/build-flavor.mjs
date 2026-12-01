@@ -10,5 +10,5 @@ execFileSync('npx', ['tsc', '-b'], { stdio: 'inherit', env, shell: win })
 execFileSync('npx', ['vite', 'build'], { stdio: 'inherit', env, shell: win })
 
 if (syncAndroid) {
-  execFileSync('npx', ['cap', 'copy', 'android'], { stdio: 'inherit', env, shell: win })
+  execFileSync('npx', ['cap', 'sync', 'android'], { stdio: 'inherit', env, shell: win })
 }
