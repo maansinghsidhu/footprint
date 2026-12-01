@@ -3,7 +3,7 @@
  */
 export function AuthHeroIllustration({ isFoss = false }: { isFoss?: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-ink-800 bg-ink-850/70 p-4">
+    <div className="relative overflow-hidden rounded-xl border border-ink-800 bg-ink-850 p-4">
       <svg
         viewBox="0 0 360 132"
         className="h-auto w-full"

@@ -133,7 +133,7 @@ export function SubscriptionPage({
                 className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
                   active
                     ? 'border-sole-500 bg-sole-500/12'
-                    : 'border-ink-800 bg-ink-850/60 hover:border-ink-700'
+                    : 'border-ink-800 bg-ink-850 hover:border-ink-700'
                 }`}
               >
                 <div>

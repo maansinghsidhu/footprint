@@ -127,11 +127,12 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-ink-950">
-      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <button
             type="button"
             onClick={() => go('convert')}
+            aria-label="Footprint"
             className="flex min-h-[44px] items-center gap-2 text-left"
           >
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sole-500 text-[var(--color-sole-on-accent)] shadow-xs">
@@ -143,22 +144,27 @@ export default function App() {
               <span className="block truncate font-serif text-base font-bold tracking-tight text-ink-100">
                 Footprint
               </span>
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-widest text-sole-400">
+              <span
+                aria-hidden="true"
+                className="block truncate text-[10px] font-semibold uppercase tracking-widest text-sole-400"
+              >
                 Brannock Ledger
               </span>
             </span>
           </button>
 
           <div className="ml-auto flex items-center gap-2">
-            <Badge tone="neutral" className="hidden max-w-[10rem] truncate sm:inline-flex">
-              {chart.brand}
-            </Badge>
+            <span className="hidden sm:inline-flex">
+              <Badge tone="neutral" className="max-w-[10rem] truncate">
+                {chart.brand}
+              </Badge>
+            </span>
             {tier === 'free' && (
               <button
                 type="button"
                 onClick={() => go('subscription')}
                 className="inline-flex min-h-[44px] items-center rounded-full"
-                aria-label="Free Plan — manage subscription"
+                title="Manage subscription"
               >
                 <Badge tone="warn">Free Plan</Badge>
               </button>
@@ -236,7 +242,7 @@ export default function App() {
       </main>
 
       <nav
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900 pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Mobile navigation"
       >
         <div className="grid grid-cols-5">
