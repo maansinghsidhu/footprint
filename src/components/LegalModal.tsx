@@ -15,6 +15,7 @@ export function LegalModal({
 }) {
   useEffect(() => {
     if (!doc) return
+    window.scrollTo({ top: 0 })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
@@ -26,13 +27,12 @@ export function LegalModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:items-center"
+      className="mx-auto max-w-2xl"
       role="dialog"
-      aria-modal="true"
       aria-labelledby="legal-modal-title"
       data-testid="legal-modal"
     >
-      <div className="card max-h-[85dvh] w-full max-w-lg overflow-y-auto p-5">
+      <div className="card p-5">
         <div className="flex items-start justify-between gap-3 border-b border-ink-800 pb-3">
           <h2 id="legal-modal-title" className="font-serif text-lg font-bold text-ink-100">
             {doc === 'privacy'

@@ -79,6 +79,7 @@ export default function App() {
 
   const go = (next: Route) => {
     vibrate()
+    setLegalDoc(null)
     navigate(next)
   }
 
@@ -223,22 +224,33 @@ export default function App() {
         <h1 className="sr-only">Footprint, a shoe size converter</h1>
         <span className="sr-only">{PAGE_TITLES[route]}</span>
 
-        {route === 'convert' && <ConvertPage />}
-        {route === 'measure' && <MeasurePage onNavigate={go} />}
-        {route === 'charts' && <ChartsPage onNavigate={go} />}
-        {route === 'matrix' && <MatrixPage onNavigate={go} />}
-        {route === 'people' && <PeoplePage onNavigate={go} />}
-        {route === 'help' && <HelpPage />}
-        {route === 'account' && <AccountPage onNavigate={go} onOpenLegal={setLegalDoc} />}
-        {route === 'auth' && (
-          <AuthPage
-            onNavigate={go}
-            onContinueOffline={() => (canGoBack ? goBack() : go('convert'))}
+        {legalDoc ? (
+          <LegalModal
+            doc={legalDoc}
+            isFoss={flavor === 'foss'}
+            supportEmail={supportEmail}
+            onClose={() => setLegalDoc(null)}
           />
-        )}
-        {route === 'subscription' && (
-          <SubscriptionPage onNavigate={go} onOpenLegal={setLegalDoc} />
-        )}
+        ) : null}
+
+        <div className={legalDoc ? 'hidden' : undefined}>
+          {route === 'convert' && <ConvertPage />}
+          {route === 'measure' && <MeasurePage onNavigate={go} />}
+          {route === 'charts' && <ChartsPage onNavigate={go} />}
+          {route === 'matrix' && <MatrixPage onNavigate={go} />}
+          {route === 'people' && <PeoplePage onNavigate={go} />}
+          {route === 'help' && <HelpPage />}
+          {route === 'account' && <AccountPage onNavigate={go} onOpenLegal={setLegalDoc} />}
+          {route === 'auth' && (
+            <AuthPage
+              onNavigate={go}
+              onContinueOffline={() => (canGoBack ? goBack() : go('convert'))}
+            />
+          )}
+          {route === 'subscription' && (
+            <SubscriptionPage onNavigate={go} onOpenLegal={setLegalDoc} />
+          )}
+        </div>
       </main>
 
       <nav
@@ -278,13 +290,6 @@ export default function App() {
           )}
         </div>
       </nav>
-
-      <LegalModal
-        doc={legalDoc}
-        isFoss={flavor === 'foss'}
-        supportEmail={supportEmail}
-        onClose={() => setLegalDoc(null)}
-      />
     </div>
   )
 }
