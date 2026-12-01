@@ -79,9 +79,7 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
   const setCategory = (next: Category) => {
     setCategoryState(next)
     setChartId(firstChartFor(next).id)
-    // The American scale is the one everybody knows, but the children's
-    // chart has its own.
-    setSystem(next === 'kids' ? 'us' : 'us')
+    setSystem('us')
   }
 
   const conversion = useMemo(() => {

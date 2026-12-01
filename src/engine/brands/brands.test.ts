@@ -130,4 +130,37 @@ describe("the brands' charts", () => {
   it('covers every brand in the list with a chart', () => {
     expect(ALL_BRAND_CHARTS.length).toBeGreaterThan(BRAND_CHARTS.length)
   })
+
+  it('populates US women charts from usWomen columns instead of usMen or usYouth', () => {
+    // Vans publishes usMen, usWomen, and usYouth in one table; the women's
+    // chart must take the usWomen column (e.g. 22.0 cm = US 5.5, not youth 4).
+    const vansWomen = chartForBrand('vans', 'women')
+    expect(vansWomen).toBeDefined()
+    expect(vansWomen!.id).toBe('vans-women')
+    expect(vansWomen!.rows.length).toBeGreaterThan(10)
+    expect(vansWomen!.rows[0].labels.us).toBe('5')
+    expect(vansWomen!.rows[1].labels.us).toBe('5.5')
+
+    // Adult crosswalks that carry both usMen and usWomen must give women
+    // their own US scale (1.5 sizes above men's at the same foot length).
+    const nikeMen = chartForBrand('nike', 'men')!
+    const nikeWomen = chartForBrand('nike', 'women')!
+    expect(nikeWomen.id).toBe('nike-women')
+    expect(convertFootLength(nikeMen, 262).labels.us).toBe('9')
+    expect(convertFootLength(nikeWomen, 262).labels.us).toBe('10.5')
+
+    const adidasMen = chartForBrand('adidas', 'men')!
+    const adidasWomen = chartForBrand('adidas', 'women')!
+    expect(adidasWomen.id).toBe('adidas-women')
+    expect(adidasMen.rows[0].labels.us).toBe('4')
+    expect(adidasWomen.rows[0].labels.us).toBe('5')
+
+    for (const prefix of ['nike', 'adidas', 'new-balance', 'reebok', 'converse', 'vans']) {
+      const women = chartForBrand(prefix, 'women')
+      expect(women, `${prefix} women chart`).toBeDefined()
+      expect(women!.category).toBe('women')
+      expect(women!.rows.length).toBeGreaterThan(0)
+      expect(women!.scales.us?.length ?? 0).toBeGreaterThan(0)
+    }
+  })
 })

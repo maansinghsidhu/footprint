@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { BRANDS, chartForBrand, convertFootLength, type SizeChart } from '@/engine'
 import { useConvert } from '@/state/ConvertContext'
+import { useEntitlements } from '@/state/EntitlementContext'
 import { Badge, Card } from '@/components/ui'
 import { round } from '@/engine'
 
@@ -13,6 +14,7 @@ import { round } from '@/engine'
  */
 export function MatrixPage() {
   const { chart, conversion } = useConvert()
+  const { entitlements, setTier } = useEntitlements()
   const [footMm, setFootMm] = useState(() => conversion?.row.minMm ?? 270)
 
   /** The brands with a chart of their own, and what they say. */
@@ -62,6 +64,25 @@ export function MatrixPage() {
   }, [rows])
 
   const sizes = new Set(rows.map((row) => row.us))
+
+  if (!entitlements.crossBrand) {
+    return (
+      <Card title="Your size in every brand">
+        <p className="text-sm text-ink-300">
+          Comparing your foot length across all 38 brand-specific size charts is paused in Free
+          preview.
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary mt-3"
+          data-testid="switch-pro-preview"
+          onClick={() => setTier('pro')}
+        >
+          Switch to Pro preview
+        </button>
+      </Card>
+    )
+  }
 
   return (
     <div className="space-y-4">

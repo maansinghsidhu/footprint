@@ -10,24 +10,27 @@ import {
 } from 'react'
 import {
   GoogleAuthProvider,
+  OAuthProvider,
+  createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
+  signInWithCredential,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   updateProfile,
   type User,
 } from 'firebase/auth'
 import { auth, db } from '@/firebase'
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
-
+import { collection, deleteDoc, doc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore'
+import { isNativePlatform, signInWithGoogleNative } from './googleNative'
 
 /**
  * Who is signed in.
  *
  * The app works without an account. Everything the converter does is on the
- * device, and the saved profiles in phase four are kept on the device until
- * there is somebody to sync them to.
+ * device, and saved profiles and added charts are kept on the device first
+ * and synced to the cloud when signed in.
  */
 interface AuthState {
   /** The signed in person, or null. */
@@ -44,6 +47,8 @@ interface AuthState {
   signInWithEmail: (email: string, password: string) => Promise<void>
   /** Sign out. */
   signOut: () => Promise<void>
+  /** Delete the signed-in account and its synced cloud data. */
+  deleteAccount: () => Promise<boolean>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -86,6 +91,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(async () => {
     setError(null)
     try {
+      if (isNativePlatform()) {
+        const { idToken, rawNonce } = await signInWithGoogleNative()
+        const credential = rawNonce
+          ? new OAuthProvider('google.com').credential({ idToken, rawNonce })
+          : GoogleAuthProvider.credential(idToken)
+        await signInWithCredential(auth, credential)
+        return
+      }
       await signInWithPopup(auth, new GoogleAuthProvider())
     } catch (cause) {
       setError(readableError(cause))
@@ -120,9 +133,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const deleteAccount = useCallback(async () => {
+    setError(null)
+    const current = auth.currentUser
+    if (!current) {
+      setError('No signed-in account to delete.')
+      return false
+    }
+
+    try {
+      const uid = current.uid
+      const profilesSnap = await getDocs(collection(db, 'users', uid, 'profiles'))
+      for (const d of profilesSnap.docs) {
+        await deleteDoc(d.ref)
+      }
+      const chartsSnap = await getDocs(collection(db, 'users', uid, 'charts'))
+      for (const d of chartsSnap.docs) {
+        await deleteDoc(d.ref)
+      }
+      await deleteDoc(doc(db, 'users', uid)).catch(() => {})
+      await deleteUser(current)
+      return true
+    } catch (cause) {
+      setError(readableError(cause))
+      return false
+    }
+  }, [])
+
   const value = useMemo(
-    () => ({ user, loading, error, signInWithGoogle, signUpWithEmail, signInWithEmail, signOut }),
-    [user, loading, error, signInWithGoogle, signUpWithEmail, signInWithEmail, signOut],
+    () => ({
+      user,
+      loading,
+      error,
+      signInWithGoogle,
+      signUpWithEmail,
+      signInWithEmail,
+      signOut,
+      deleteAccount,
+    }),
+    [user, loading, error, signInWithGoogle, signUpWithEmail, signInWithEmail, signOut, deleteAccount],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
@@ -138,7 +187,12 @@ export function useAuth(): AuthState {
 /** The Firebase errors, said the way a person would say them. */
 function readableError(cause: unknown): string {
   const code = (cause as { code?: string })?.code ?? ''
+  const rawMessage = cause instanceof Error ? cause.message : ''
   switch (code) {
+    case 'CANCELLED':
+      return 'Google sign-in was cancelled.'
+    case 'NO_CREDENTIAL':
+      return rawMessage || 'No Google account is available on this device.'
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -147,6 +201,8 @@ function readableError(cause: unknown): string {
       return 'There is already an account with that email address.'
     case 'auth/weak-password':
       return 'The password has to be at least six characters.'
+    case 'auth/requires-recent-login':
+      return 'For security, sign out and sign back in before deleting your account.'
     case 'auth/popup-closed-by-user':
       return 'The sign-in window was closed before it was finished.'
     case 'auth/popup-blocked':
@@ -156,6 +212,8 @@ function readableError(cause: unknown): string {
     case 'auth/network-request-failed':
       return 'There was no answer from the network. Check the connection and try again.'
     default:
-      return code ? `That did not work: ${code.replace('auth/', '').replace(/-/g, ' ')}.` : 'That did not work.'
+      return code
+        ? `That did not work: ${code.replace('auth/', '').replace(/-/g, ' ')}.`
+        : rawMessage || 'That did not work.'
   }
 }

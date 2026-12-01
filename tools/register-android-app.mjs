@@ -8,10 +8,8 @@
  */
 import { readFileSync } from 'node:fs'
 import { createSign } from 'node:crypto'
-import { resolve, dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
 const PROJECT = 'maani-apps'
 const PACKAGE = 'app.footprint.size'
 const KEY =

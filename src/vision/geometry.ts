@@ -246,3 +246,11 @@ export function toQuad(points: [Point, Point, Point, Point]): Quad {
 export function quadPoints(quad: Quad): [Point, Point, Point, Point] {
   return [quad.origin, quad.along, quad.opposite, quad.across]
 }
+
+/** Move a single corner (0..3) of a quadrilateral without shifting the others. */
+export function moveQuadCorner(quad: Quad, index: number, point: Point): Quad {
+  const corners = quadPoints(quad)
+  if (!Number.isInteger(index) || index < 0 || index >= corners.length) return quad
+  corners[index] = point
+  return toQuad(corners)
+}

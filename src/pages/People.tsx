@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { SYSTEMS, SYSTEM_LABELS, chartForBrand, type System } from '@/engine'
 import { useProfiles } from '@/lib/useProfiles'
 import { useAuth } from '@/auth/AuthContext'
-import { ENTITLEMENTS } from '@/lib/entitlements'
+import { useEntitlements } from '@/state/EntitlementContext'
 import {
   newProfile,
   decidingFoot,
@@ -24,11 +24,13 @@ import { round } from '@/engine'
 export function PeoplePage() {
   const { profiles, syncState, save, remove } = useProfiles()
   const { user } = useAuth()
+  const { entitlements, setTier } = useEntitlements()
 
   const [name, setName] = useState('')
   const [open, setOpen] = useState<string | null>(null)
 
   const add = () => {
+    if (!entitlements.profiles) return
     const profile = newProfile(name)
     save(profile)
     setName('')
@@ -56,10 +58,21 @@ export function PeoplePage() {
           photograph of the label they came from, so the app can tell you what that size is in every
           other brand.
         </p>
-        {!ENTITLEMENTS.profiles && (
-          <p className="mt-2 text-sm text-ink-400">
-            Saved people are part of the paid tier. Everything else is free.
-          </p>
+        {!entitlements.profiles && (
+          <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
+            <p className="text-xs leading-relaxed text-ink-300">
+              Saved people profiles and household label photos are paused in Free preview. Everything
+              else stays unlocked.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary mt-2"
+              data-testid="switch-pro-preview"
+              onClick={() => setTier('pro')}
+            >
+              Switch to Pro preview
+            </button>
+          </div>
         )}
 
         <div className="mt-3 flex gap-2">
@@ -67,17 +80,18 @@ export function PeoplePage() {
             className="field"
             data-testid="person-name"
             placeholder="A name"
+            disabled={!entitlements.profiles}
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && name.trim()) add()
+              if (event.key === 'Enter' && name.trim() && entitlements.profiles) add()
             }}
           />
           <button
             type="button"
             className="btn btn-primary shrink-0"
             data-testid="person-add"
-            disabled={!name.trim()}
+            disabled={!entitlements.profiles || !name.trim()}
             onClick={add}
           >
             Add

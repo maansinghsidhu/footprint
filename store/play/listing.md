@@ -15,8 +15,8 @@ folder are 1080x1920, which is the 9:16 phone format Play asks for.
 | Ads | None |
 | In-app purchases | None |
 | Target audience | 13+ |
-| Contact email | *your address* |
-| Privacy policy URL | *your address* |
+| Contact email | `support@maani-apps.firebaseapp.com` |
+| Privacy policy URL | `https://footprint-size.web.app/privacy.html` |
 
 ## Short description
 
@@ -97,39 +97,34 @@ First release.
 
 ## Before you can publish
 
-1. **Privacy policy.** Play wants a URL that anyone can read. The policy is in this
-   folder as `privacy.html`; host it wherever you host the web app and put that
-   address in the listing.
+1. **Privacy policy.** Play wants a URL that anyone can read. The policy is in
+   `store/play/privacy.html` and mirrored at `public/privacy.html`, so deploying
+   Firebase Hosting serves it at `https://footprint-size.web.app/privacy.html`.
 2. **Data safety form.** Play asks what the app collects and what it shares.
    For this app: the account email address and the name you type are stored in
-   Firebase, and the people and the charts you add are stored there too if you
-   are signed in. **No photograph is ever collected**: the pictures are measured
+   Firebase, and the people and custom charts you add (including optional
+   shrunk shoe-label photos attached to them) are stored in your private
+   Firebase user subcollections if you are signed in. **Foot measurement
+   photographs on the Measure screen are never collected**: they are measured
    on the phone and never uploaded. Nothing is shared with anybody else and
    nothing is sold. Mark data as encrypted in transit (it is) and as deletable
-   (the user can delete a person or a chart in the app, and the account can be
-   deleted from the Google account that holds it).
+   (the user can delete a person or a chart in the app, and can delete their
+   account and all synced Firebase data directly from the **Account** screen
+   via **Delete account**).
 3. **Content rating questionnaire.** Nobody under 13 is targeted, there is no
    user interaction that needs a rating, and there are no ads.
 4. **App access.** All of it works without a sign in, so the credentials
-   screen can be skipped. If you would rather have the reviewer sign in, use
-   the seeded account below.
+   screen can be skipped. If you would rather provide a reviewer account,
+   provision one with `tools/e2e-account.mjs` and paste its credentials only
+   in Play Console App Access (never commit passwords to git).
 
 ## The reviewer account
 
-The end to end tests sign in with this account. It is a plain account in the
-same Firebase project, so the reviewer sees a real account with real data.
-
-```
-Email:    reviewer@footprint.app
-Password: Fpr!Reviewer#2026
-```
-
-Change the password before you hand it over, or create a separate account for
-the reviewer and delete this one:
+Create or rotate the Play Console reviewer / E2E test account using the Admin SDK helper (do not commit the password to the repository):
 
 ```
 node tools/e2e-account.mjs ensure reviewer@example.com <password>
-node tools/e2e-account.mjs delete reviewer@footprint.app
+node tools/e2e-account.mjs delete reviewer@example.com
 ```
 
 ## Uploading

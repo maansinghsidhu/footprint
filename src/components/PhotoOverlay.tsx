@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { moveQuadCorner } from '@/vision/geometry'
 import type { Point, Quad } from '@/vision/types'
 
 /**
@@ -58,23 +59,10 @@ export function PhotoOverlay({
     const point = toPicture(event)
     if (drag === 'heel') onHeel(point)
     else if (drag === 'toe') onToe(point)
-    else if (drag === 'quad' && quad) {
-      // The corner that was grabbed moves, and the one opposite it moves the
-      // same way, so the reference keeps its shape.
-      const corners = [quad.origin, quad.along, quad.opposite, quad.across]
-      const index = Number(drag.split(':')[1] ?? 0)
-      const before = corners[index]
-      const after = corners[(index + 2) % 4]
-      const dx = point.x - before.x
-      const dy = point.y - before.y
-      corners[index] = point
-      corners[(index + 2) % 4] = { x: after.x + dx, y: after.y + dy }
-      onQuad({
-        origin: corners[0],
-        along: corners[1],
-        opposite: corners[2],
-        across: corners[3],
-      })
+    else if (drag.startsWith('quad:') && quad) {
+      const index = Number(drag.slice('quad:'.length))
+      if (!Number.isInteger(index) || index < 0 || index > 3) return
+      onQuad(moveQuadCorner(quad, index, point))
     }
   }
 
@@ -84,6 +72,7 @@ export function PhotoOverlay({
     if (!point) return null
     return (
       <button
+        key={name}
         type="button"
         aria-label={label}
         data-testid={`handle-${name}`}
@@ -91,7 +80,7 @@ export function PhotoOverlay({
         onPointerMove={move}
         onPointerUp={stop}
         onPointerCancel={stop}
-        className="absolute -ml-5 -mt-5 grid h-10 w-10 place-items-center rounded-full border-2 border-white/80 bg-ink-950/70 text-[10px] font-bold text-white shadow-lg"
+        className="absolute -ml-5 -mt-5 grid h-10 w-10 place-items-center rounded-full border-2 border-white/85 bg-[#1b1510]/80 text-[10px] font-bold text-white shadow-lg"
         style={{ left: `${(point.x / width) * 100}%`, top: `${(point.y / height) * 100}%` }}
       >
         <span

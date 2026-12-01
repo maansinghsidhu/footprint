@@ -9,7 +9,9 @@ import {
 } from '@/engine'
 import { parseUserRows } from '@/lib/userCharts'
 import { shrinkPhoto } from '@/lib/photo'
+import { EVERYDAY_PACK } from '@/lib/entitlements'
 import { useConvert } from '@/state/ConvertContext'
+import { useEntitlements } from '@/state/EntitlementContext'
 import { Badge, Card } from '@/components/ui'
 
 /**
@@ -19,8 +21,13 @@ import { Badge, Card } from '@/components/ui'
  * that chart came from. The brands whose own chart is in the app are the
  * ones where the answer can differ from the others.
  */
-export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => void }) {
+export function ChartsPage({
+  onNavigate,
+}: {
+  onNavigate: (route: 'convert' | 'matrix') => void
+}) {
   const { setChartId, setCategory } = useConvert()
+  const { entitlements, setTier } = useEntitlements()
   const [pack, setPack] = useState<PackId>('athletic')
   const [search, setSearch] = useState('')
 
@@ -56,6 +63,16 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
           use the market table, which is the conversion table the shops use and which most brands
           follow closely. The app says which one it is using, every time.
         </p>
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('matrix')}
+            className="btn btn-ghost text-xs"
+            data-testid="open-matrix"
+          >
+            Compare all brands side by side
+          </button>
+        </div>
       </Card>
 
       <Card title="The brands">
@@ -90,6 +107,7 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
           {brands.map((brand) => {
             const brandChart = chartForBrand(brand.chartPrefix, brand.category)
             const own = brand.chartPrefix !== 'market'
+            const unlocked = entitlements.brandPacks || brand.pack === EVERYDAY_PACK
             return (
               <li key={brand.id} className="flex items-center justify-between gap-3 py-2">
                 <span className="min-w-0">
@@ -113,6 +131,7 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
                     <button
                       type="button"
                       className="btn btn-ghost"
+                      disabled={!unlocked}
                       data-testid={`use-${brand.id}`}
                       onClick={() => {
                         // The category first, because changing it picks the
@@ -123,7 +142,7 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
                         onNavigate('convert')
                       }}
                     >
-                      Use
+                      {unlocked ? 'Use' : 'Pro'}
                     </button>
                   )}
                 </span>
@@ -134,6 +153,22 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
             <li className="py-3 text-sm text-ink-500">No brand in this pack by that name.</li>
           )}
         </ul>
+        {!entitlements.brandPacks && (
+          <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
+            <p className="text-xs leading-relaxed text-ink-300">
+              In Free preview, the standard scales and the Everyday pack stay unlocked; specialty
+              brand packs require Pro preview.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary mt-2"
+              data-testid="switch-pro-preview"
+              onClick={() => setTier('pro')}
+            >
+              Switch to Pro preview
+            </button>
+          </div>
+        )}
       </Card>
 
       <Card title="Where the numbers come from">
@@ -175,6 +210,7 @@ export function ChartsPage({ onNavigate }: { onNavigate: (route: 'convert') => v
  */
 function UserCharts() {
   const { userCharts, addUserChart, removeUserChart, setChartId, setCategory } = useConvert()
+  const { entitlements, setTier } = useEntitlements()
 
   const [brand, setBrand] = useState('')
   const [rows, setRows] = useState('')
@@ -182,6 +218,24 @@ function UserCharts() {
   const [photo, setPhoto] = useState<string | undefined>()
   const [category, setChartCategory] = useState<Category>('men')
   const [message, setMessage] = useState<string | null>(null)
+
+  if (!entitlements.customCharts) {
+    return (
+      <Card title="Add a chart of your own">
+        <p className="text-sm text-ink-300">
+          Adding custom brand charts is paused in Free preview.
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary mt-3"
+          data-testid="switch-pro-preview"
+          onClick={() => setTier('pro')}
+        >
+          Switch to Pro preview
+        </button>
+      </Card>
+    )
+  }
 
   const add = () => {
     const parsed = parseUserRows(rows)

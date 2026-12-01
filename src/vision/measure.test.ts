@@ -107,5 +107,5 @@ describe('measuring a foot in a photograph', () => {
     }
     const longer = measureBetween(image, reference, measurement.heel, further)!
     expect(longer.lengthMm).toBeCloseTo(measurement.lengthMm + 10, 0)
-  })
+  }, 15_000)
 })

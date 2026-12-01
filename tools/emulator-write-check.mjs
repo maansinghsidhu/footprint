@@ -25,7 +25,6 @@ import {
 import {
   connectAuthEmulator,
   getAuth,
-  signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
 } from 'firebase/auth'

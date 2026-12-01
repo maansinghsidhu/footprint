@@ -124,7 +124,7 @@ export const BRAND_CHARTS: SizeChart[] = (() => {
       for (const category of categoriesFor(file, segment)) {
         let usColumn: string | undefined
         if (category === 'men') usColumn = columns.includes('usmen') ? 'usMen' : undefined
-        else if (category === 'women') usColumn = columns.includes('usWomen') ? 'usWomen' : undefined
+        else if (category === 'women') usColumn = columns.includes('uswomen') ? 'usWomen' : undefined
 
         const chart = buildBrandChart(
           file,

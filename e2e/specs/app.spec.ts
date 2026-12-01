@@ -95,4 +95,25 @@ test.describe('moving about', () => {
     await goTo(page, 'help')
     await expect(page.getByText('What the sizes mean')).toBeVisible()
   })
+
+  test('can preview free vs pro locally on the account screen', async ({ page }) => {
+    await page.goto('/')
+    await goTo(page, 'account')
+    await page.getByTestId('tier-preview-free').click()
+    await expect(page.getByText('Free preview').first()).toBeVisible()
+
+    // Core converter and on-device Measure stay open; Compare/People/Custom charts gate cleanly.
+    await goTo(page, 'matrix')
+    await expect(page.getByText(/paused in Free preview/i)).toBeVisible()
+
+    await goTo(page, 'people')
+    await expect(page.getByTestId('person-add')).toBeDisabled()
+
+    await goTo(page, 'charts')
+    await expect(page.getByText(/Adding custom brand charts is paused/i)).toBeVisible()
+
+    // Switch back to Pro preview restores full functionality.
+    await page.getByTestId('switch-pro-preview').first().click()
+    await expect(page.getByTestId('chart-add')).toBeVisible()
+  })
 })

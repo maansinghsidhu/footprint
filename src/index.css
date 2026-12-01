@@ -1,35 +1,38 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink-950: #0b0d10;
-  --color-ink-900: #11141a;
-  --color-ink-850: #161a21;
-  --color-ink-800: #1d222b;
-  --color-ink-700: #2a303b;
-  --color-ink-600: #3a424f;
-  --color-ink-400: #8b95a6;
-  --color-ink-300: #b3bcc9;
-  --color-ink-100: #e8ecf2;
+  --color-ink-950: #f7f3eb;
+  --color-ink-900: #fffdf9;
+  --color-ink-850: #efe8da;
+  --color-ink-800: #e2d7c3;
+  --color-ink-700: #cbbca3;
+  --color-ink-600: #a6957c;
+  --color-ink-500: #6b5e4e;
+  --color-ink-400: #574b3e;
+  --color-ink-300: #3d342a;
+  --color-ink-200: #2a221b;
+  --color-ink-100: #1b1510;
 
-  /* The accent is the colour of a new sole. */
-  --color-sole-400: #f2c14e;
-  --color-sole-500: #e3a72c;
-  --color-sole-600: #c1861a;
+  /* The accent is the colour of brass on a classic Brannock measuring device. */
+  --color-sole-400: #935307;
+  --color-sole-500: #9f5a08;
+  --color-sole-600: #7c4404;
 
-  --color-meadow-400: #4ade80;
+  --color-meadow-400: #15803d;
   --color-meadow-600: #16a34a;
 
-  --color-alert-400: #f87171;
+  --color-alert-400: #b91c1c;
   --color-alert-600: #dc2626;
 
   --font-sans:
     'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: Georgia, Cambria, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
@@ -83,6 +86,7 @@
     background-color: var(--color-ink-900);
     border: 1px solid var(--color-ink-800);
     border-radius: 0.875rem;
+    box-shadow: 0 1px 3px rgb(27 21 16 / 0.06);
   }
 
   .field {
@@ -102,7 +106,7 @@
 
   .field:focus {
     border-color: var(--color-sole-500);
-    box-shadow: 0 0 0 3px rgb(227 167 44 / 0.18);
+    box-shadow: 0 0 0 3px rgb(159 90 8 / 0.16);
   }
 
   .field:disabled {
@@ -144,11 +148,11 @@
 
   .btn-primary {
     background-color: var(--color-sole-500);
-    color: #1a1206;
+    color: #fffdf9;
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-sole-400);
+    background-color: var(--color-sole-600);
   }
 
   .btn-ghost {

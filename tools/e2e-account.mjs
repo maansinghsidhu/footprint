@@ -11,7 +11,6 @@
  * Every command prints one JSON object on stdout.
  */
 import { createRequire } from 'node:module'
-import { readFileSync } from 'node:fs'
 
 const require = createRequire(import.meta.url)
 const { cert, getApps, initializeApp } = require('firebase-admin/app')

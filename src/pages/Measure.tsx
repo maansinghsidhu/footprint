@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { Route } from '@/lib/router'
 import { useConvert } from '@/state/ConvertContext'
+import { useEntitlements } from '@/state/EntitlementContext'
 import { Card, Badge, Segmented } from '@/components/ui'
 import { PhotoOverlay } from '@/components/PhotoOverlay'
 import { readPhoto, type Photo } from '@/lib/photo'
@@ -8,7 +9,7 @@ import { addToHistory, clearHistory, readHistory, type HistoryEntry } from '@/li
 import { useProfiles } from '@/lib/useProfiles'
 import { withFoot } from '@/lib/profiles'
 import { MARKS_REFERENCE_MM } from '@/vision/sheet-marks'
-import { CARD_MM, findCard, findSheetMarks } from '@/vision/detect'
+import { CARD_MM, fallbackCardReference, findCard, findSheetMarks } from '@/vision/detect'
 import { measureBetween, measureFoot } from '@/vision/measure'
 import type { FootMeasurement, Point, Quad, Reference } from '@/vision/types'
 import { round } from '@/engine'
@@ -21,6 +22,7 @@ import { round } from '@/engine'
  */
 export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void }) {
   const { setFootMm, setMode, chart } = useConvert()
+  const { entitlements } = useEntitlements()
   const { profiles, save } = useProfiles()
 
   const [photo, setPhoto] = useState<Photo | null>(null)
@@ -44,6 +46,8 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
       setQuad(found.quad)
       if (!result) {
         setMeasurement(null)
+        setHeel(null)
+        setToe(null)
         setError(
           'The foot could not be found in that picture. Check the marks below, or take the picture again with more light.',
         )
@@ -89,14 +93,11 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
           return
         }
 
-        // Nothing was found, so the corners are marked by hand.
-        setReference(null)
-        setQuad(null)
-        setMeasurement(null)
-        setHeel(null)
-        setToe(null)
+        // Nothing was found, so place a centered card box for manual corner adjustment.
+        const fallback = fallbackCardReference(picture.pixels.width, picture.pixels.height)
+        measure(picture, fallback)
         setError(
-          'The reference could not be found, so its corners have to be marked. Put the card in the picture and drag the four blue corners onto it.',
+          'The reference could not be found automatically. Drag the four blue corners onto the card, then check the foot marks.',
         )
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'That photograph could not be read.')
@@ -342,7 +343,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                 Use this measurement
               </button>
 
-              {measurement && profiles.length > 0 && (
+              {measurement && entitlements.profiles && profiles.length > 0 && (
                 <div className="mt-3">
                   <label className="label" htmlFor="save-to">
                     Or keep it for somebody
@@ -492,7 +493,7 @@ function BothFeet({ history }: { history: HistoryEntry[] }) {
         A shoe is fitted to the longer foot, so the sizes are worked out from the{' '}
         {round(longer.lengthMm / 10, 1)} cm one.
       </p>
-      {Math.abs(longer.lengthMm - shorter.lengthMm) > 2000 && (
+      {Math.abs(longer.lengthMm - shorter.lengthMm) > 2 && (
         <p className="mt-1 text-ink-400">
           The two feet are more than two millimetres apart, which is worth mentioning to whoever
           fits the shoes.

@@ -3,6 +3,7 @@ import { useHashRoute, type Route } from '@/lib/router'
 import { App as CapacitorApp } from '@capacitor/app'
 import { useConvert } from '@/state/ConvertContext'
 import { useAuth } from '@/auth/AuthContext'
+import { useEntitlements } from '@/state/EntitlementContext'
 import { ConvertPage } from '@/pages/Convert'
 import { MeasurePage } from '@/pages/Measure'
 import { ChartsPage } from '@/pages/Charts'
@@ -50,6 +51,8 @@ const TABS: { route: Route; label: string; icon: string }[] = [
   },
 ]
 
+const MOBILE_TABS: readonly Route[] = ['convert', 'measure', 'charts', 'people', 'account']
+
 /** The name of every screen, for screen readers. */
 const PAGE_TITLES: Record<Route, string> = {
   convert: 'Convert a size',
@@ -65,6 +68,7 @@ export default function App() {
   const { route, navigate, canGoBack, goBack } = useHashRoute()
   const { chart } = useConvert()
   const { user } = useAuth()
+  const { tier } = useEntitlements()
 
   // Android's back button walks back through the app before it leaves the
   // app, which is what a person expects of a back button.
@@ -91,22 +95,24 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-ink-950">
-      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
+      <header className="no-print sticky top-0 z-30 border-b border-ink-800 bg-ink-900/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <button
             type="button"
             onClick={() => navigate('convert')}
             className="flex items-center gap-2 text-left"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-sole-500 text-[#1a1206]">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-sole-500 text-[#fffdf9] shadow-xs">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7 3c2.5 0 4 2 4 5 0 2.5-.5 4-1 5.5-.4 1.2-.6 2-.6 3 0 2 1 2.5 2 2.5h3c1 0 1.6-.6 1.6-2V6h2v11c0 2.4-1.6 4-3.8 4H9c-2.8 0-4-1.8-4-4 0-1.6.4-2.7 1-4C6.8 11.4 7 10 7 8.5 7 5.5 5.5 3 3 3v2h4Z" />
               </svg>
             </span>
             <span className="leading-tight">
-              <span className="block text-sm font-bold text-ink-100">Footprint</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-sole-500">
-                Size converter
+              <span className="block font-serif text-base font-bold tracking-tight text-ink-100">
+                Footprint
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-widest text-sole-400">
+                Brannock Ledger
               </span>
             </span>
           </button>
@@ -115,7 +121,25 @@ export default function App() {
             <Badge tone="neutral" className="hidden sm:inline-flex">
               {chart.brand}
             </Badge>
-            {user && <Badge tone="neutral">{user.email}</Badge>}
+            {tier === 'free' && <Badge tone="warn">Free preview</Badge>}
+            <button
+              type="button"
+              onClick={() => navigate('help')}
+              aria-label="Help"
+              data-testid="nav-mobile-help"
+              className={`grid h-7 w-7 place-items-center rounded-full border text-xs font-bold md:hidden ${
+                route === 'help'
+                  ? 'border-sole-500 bg-sole-500/15 text-sole-400'
+                  : 'border-ink-700 bg-ink-850 text-ink-400'
+              }`}
+            >
+              ?
+            </button>
+            {user && (
+              <Badge tone="neutral" className="hidden max-w-[11rem] sm:inline-flex">
+                <span className="min-w-0 truncate">{user.email}</span>
+              </Badge>
+            )}
 
             <nav className="hidden items-center gap-1 md:flex">
               {TABS.map((tab) => (
@@ -149,9 +173,9 @@ export default function App() {
         {route === 'account' && <AccountPage onNavigate={(r) => navigate(r)} />}
       </main>
 
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-ink-800 bg-ink-900/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <div className="grid grid-cols-5">
-          {TABS.map((tab) => {
+          {TABS.filter((tab) => (MOBILE_TABS as readonly string[]).includes(tab.route)).map((tab) => {
             const active = route === tab.route
             return (
               <button
@@ -160,7 +184,7 @@ export default function App() {
                 onClick={() => navigate(tab.route)}
                 aria-current={active ? 'page' : undefined}
                 data-testid={`nav-mobile-${tab.route}`}
-                className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[10px] font-semibold transition-colors ${
+                className={`flex flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] font-semibold transition-colors ${
                   active ? 'text-sole-400' : 'text-ink-400'
                 }`}
               >

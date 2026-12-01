@@ -5,7 +5,13 @@ import {
   homographyFromQuad,
   invertHomography,
 } from '@/vision/homography'
-import { fitLine, intersect, minimumRectangle, principalAxis } from '@/vision/geometry'
+import {
+  fitLine,
+  intersect,
+  minimumRectangle,
+  moveQuadCorner,
+  principalAxis,
+} from '@/vision/geometry'
 import { convexHull } from '@/vision/contour'
 import { connectedComponents, dilate, erode, maskInsideQuad } from '@/vision/regions'
 import { otsu, blur, grey, solidImage } from '@/vision/pixels'
@@ -100,6 +106,34 @@ describe('the map from a photograph to a plane', () => {
     const mapped = applyHomography(homography, quad.opposite)
     expect(mapped.x).toBeCloseTo(85.6, 6)
     expect(mapped.y).toBeCloseTo(53.98, 6)
+  })
+
+  it('moves one corner of a quad without shifting the opposite corner', () => {
+    const quad: Quad = {
+      origin: { x: 100, y: 100 },
+      along: { x: 271.2, y: 100 },
+      opposite: { x: 271.2, y: 207.96 },
+      across: { x: 100, y: 207.96 },
+    }
+
+    const movedOrigin = moveQuadCorner(quad, 0, { x: 120, y: 115 })
+    expect(movedOrigin).toEqual({
+      origin: { x: 120, y: 115 },
+      along: quad.along,
+      opposite: quad.opposite,
+      across: quad.across,
+    })
+
+    const movedOpposite = moveQuadCorner(quad, 2, { x: 300, y: 240 })
+    expect(movedOpposite).toEqual({
+      origin: quad.origin,
+      along: quad.along,
+      opposite: { x: 300, y: 240 },
+      across: quad.across,
+    })
+
+    expect(moveQuadCorner(quad, -1, { x: 0, y: 0 })).toEqual(quad)
+    expect(moveQuadCorner(quad, 4, { x: 0, y: 0 })).toEqual(quad)
   })
 })
 

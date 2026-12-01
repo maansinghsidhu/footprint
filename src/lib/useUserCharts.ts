@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/auth/AuthContext'
+import { useEntitlements } from '@/state/EntitlementContext'
 import {
   mergeUserCharts,
   readUserCharts,
@@ -22,11 +23,19 @@ export type ChartSyncState = 'idle' | 'syncing' | 'error'
 
 export function useUserCharts() {
   const { user } = useAuth()
+  const { entitlements } = useEntitlements()
+  const syncsToCloud = user !== null && entitlements.customCharts
   const [charts, setCharts] = useState<UserChart[]>(() => readUserCharts())
   const [syncState, setSyncState] = useState<ChartSyncState>(() =>
-    user ? 'syncing' : 'idle',
+    syncsToCloud ? 'syncing' : 'idle',
   )
-  const syncsToCloud = user !== null
+
+  const syncKey = syncsToCloud && user ? user.uid : null
+  const [lastSyncKey, setLastSyncKey] = useState<string | null>(syncKey)
+  if (syncKey !== lastSyncKey) {
+    setLastSyncKey(syncKey)
+    setSyncState(syncKey ? 'syncing' : 'idle')
+  }
 
   useEffect(() => {
     if (!syncsToCloud || !user) return

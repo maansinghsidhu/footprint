@@ -14,7 +14,7 @@ import { sobel } from './pixels'
 import { close, connectedComponents, dilate, erode, maskInsideQuad } from './regions'
 import { convexHull, polygonArea } from './contour'
 import { fitLine, intersect, minimumRectangle, type MinimumRectangle } from './geometry'
-import type { PixelImage, Point, Quad } from './types'
+import type { PixelImage, Point, Quad, Reference } from './types'
 
 /** The size of a bank card, in millimetres. ISO/IEC 7810, ID-1. */
 export const CARD_MM = { width: 85.6, height: 53.98 }
@@ -366,6 +366,36 @@ export function pixelsOf(regions: { labels: Int32Array }, label: number, width: 
     if (regions.labels[i] === label) points.push({ x: i % width, y: Math.floor(i / width) })
   }
   return points
+}
+
+/**
+ * A centered fallback card quadrilateral matching the bank-card aspect ratio,
+ * used when automatic reference detection finds neither a card nor sheet marks.
+ */
+export function fallbackCardQuad(width: number, height: number): Quad {
+  const aspect = CARD_MM.width / CARD_MM.height
+  const maxWidth = width * 0.28
+  const maxHeight = height * 0.28
+  const cardWidth = Math.min(maxWidth, maxHeight * aspect)
+  const cardHeight = cardWidth / aspect
+  const left = (width - cardWidth) / 2
+  const top = (height - cardHeight) / 2
+  return {
+    origin: { x: left, y: top },
+    along: { x: left + cardWidth, y: top },
+    opposite: { x: left + cardWidth, y: top + cardHeight },
+    across: { x: left, y: top + cardHeight },
+  }
+}
+
+/** A fallback card reference (score 0) so the user can drag the blue corners onto the card. */
+export function fallbackCardReference(width: number, height: number): Reference {
+  return {
+    kind: 'card',
+    quad: fallbackCardQuad(width, height),
+    millimetres: CARD_MM,
+    score: 0,
+  }
 }
 
 /** A picture of one colour, for the tests. */

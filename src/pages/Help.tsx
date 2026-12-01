@@ -29,8 +29,8 @@ export function HelpPage() {
           270.93 mm is UK 9, US 10 and EU 42.5, and a foot of 262.47 mm is UK 8 and US 9.
         </p>
         <p className="mt-2 text-sm text-ink-300">
-          The brand charts, which arrive in the next phase, carry the source and the day they were
-          read.
+          The 38 brand-specific charts carry the brand's own address and the day they were read;
+          the remaining brands use the published market table.
         </p>
       </Card>
 
