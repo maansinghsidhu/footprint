@@ -124,8 +124,13 @@ jobs:
           ./gradlew assembleFossRelease assembleFossDebug --no-daemon
           FOSS_APK=$(find app/build/outputs/apk/foss/debug -name "*.apk" | head -n 1)
           echo "Checking FOSS APK purity on $FOSS_APK..."
-          if unzip -p "$FOSS_APK" "classes*.dex" | strings | grep -E "com\.google\.firebase|com\.google\.android\.gms|androidx\.credentials\.playservices|com\.google\.android\.libraries\.identity\.googleid"; then
-            echo "ERROR: Play/Firebase/GMS classes found in FOSS APK!"
+          ./gradlew :app:dependencies --configuration fossReleaseRuntimeClasspath --no-daemon > /tmp/foss-deps.txt
+          if grep -E "com\.google\.firebase|com\.google\.android\.gms|credentials-play-services-auth|libraries\.identity\.googleid|com\.android\.billingclient" /tmp/foss-deps.txt; then
+            echo "ERROR: Play/Firebase/GMS dependencies found in FOSS runtime classpath!"
+            exit 1
+          fi
+          if unzip -p "$FOSS_APK" "classes*.dex" | strings | grep -E "Lcom/google/firebase|Lcom/google/android/gms|Landroidx/credentials/playservices|Lcom/google/android/libraries/identity/googleid|Lcom/android/billingclient"; then
+            echo "ERROR: Play/Firebase/GMS classes found in FOSS APK DEX!"
             exit 1
           fi
           if unzip -p "$FOSS_APK" "assets/public/assets/*" | grep -E "identitytoolkit|securetoken\.googleapis|firestore\.googleapis|footprint-size-bfe7d|@firebase/"; then
