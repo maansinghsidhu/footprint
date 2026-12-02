@@ -10,62 +10,52 @@ import {
 } from '@/engine'
 import { buildUserChart, type UserChart } from '@/lib/userCharts'
 import { useUserCharts } from '@/lib/useUserCharts'
+import { readPreferences } from '@/lib/preferences'
 
-/**
- * What the converter is showing.
- *
- * The state lives here rather than in the page, because the measurement in
- * phase two hands a length of foot to the converter, and the two screens
- * have to agree.
- */
 interface ConvertState {
-  /** Who the sizes are for. */
   category: Category
   setCategory: (category: Category) => void
-  /** The chart the sizes come from. */
   chart: SizeChart
   setChartId: (id: string) => void
-  /** Every chart: the standard ones, the brands' own, and the ones added. */
+  selectChart: (category: Category, id: string) => void
   charts: SizeChart[]
-  /** The charts a person has added themselves. */
   userCharts: UserChart[]
-  /** Put a chart the person added into the list. */
   addUserChart: (chart: UserChart) => void
-  /** Take a chart away again. */
   removeUserChart: (id: string) => void
-  /** Whether the user is giving a size or a length of foot. */
+  refreshUserCharts: () => void
   mode: 'size' | 'foot'
   setMode: (mode: 'size' | 'foot') => void
-  /** The system the size is given in. */
   system: System
   setSystem: (system: System) => void
-  /** The size the user gave. */
   sizeLabel: string
   setSizeLabel: (label: string) => void
-  /** The length of foot, in millimetres. */
   footMm: number | null
   setFootMm: (mm: number | null) => void
-  /** The answer, or null when there is not enough to answer with. */
   conversion: Conversion | null
 }
 
 const ConvertContext = createContext<ConvertState | null>(null)
 
-/** The first chart of a category, which is what a change of category picks. */
 function firstChartFor(category: Category): SizeChart {
   return CHARTS.find((chart) => chart.category === category) ?? CHARTS[0]
 }
 
 export function ConvertProvider({ children }: { children: ReactNode }) {
-  const [category, setCategoryState] = useState<Category>('men')
-  const [chartId, setChartId] = useState<string>(() => firstChartFor('men').id)
+  const [category, setCategoryState] = useState<Category>(() => readPreferences().defaultCategory)
+  const [chartId, setChartId] = useState<string>(
+    () => firstChartFor(readPreferences().defaultCategory).id,
+  )
   const [mode, setMode] = useState<'size' | 'foot'>('size')
   const [system, setSystem] = useState<System>('us')
   const [sizeLabel, setSizeLabel] = useState('9')
   const [footMm, setFootMm] = useState<number | null>(null)
-  const { charts: userCharts, add: addUserChart, remove: removeUserChart } = useUserCharts()
+  const {
+    charts: userCharts,
+    add: addUserChart,
+    remove: removeUserChart,
+    refreshLocal: refreshUserCharts,
+  } = useUserCharts()
 
-  /** Every chart: the standard ones, the brands' own, and the ones added. */
   const charts = useMemo(() => {
     const added = userCharts.map((one) => {
       const market = CHARTS.find((chart) => chart.id === `market-${one.category}`)
@@ -79,6 +69,12 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
   const setCategory = (next: Category) => {
     setCategoryState(next)
     setChartId(firstChartFor(next).id)
+    setSystem('us')
+  }
+
+  const selectChart = (nextCategory: Category, nextChartId: string) => {
+    setCategoryState(nextCategory)
+    setChartId(nextChartId)
     setSystem('us')
   }
 
@@ -96,6 +92,7 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
     setCategory,
     chart,
     setChartId,
+    selectChart,
     mode,
     setMode,
     system,
@@ -108,13 +105,13 @@ export function ConvertProvider({ children }: { children: ReactNode }) {
     userCharts,
     addUserChart,
     removeUserChart,
+    refreshUserCharts,
     conversion,
   }
 
   return <ConvertContext.Provider value={value}>{children}</ConvertContext.Provider>
 }
 
-/** The converter's state. */
 export function useConvert(): ConvertState {
   const state = useContext(ConvertContext)
   if (!state) throw new Error('useConvert has to be used inside a ConvertProvider.')

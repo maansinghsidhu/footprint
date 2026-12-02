@@ -1,7 +1,9 @@
-import { SYSTEM_LABELS, type Category, type System } from '@/engine'
+import { useState } from 'react'
+import { SYSTEM_LABELS, round, type Category, type System } from '@/engine'
 import { useConvert } from '@/state/ConvertContext'
+import { usePreferences } from '@/state/PreferencesContext'
+import { formatLengthRange } from '@/lib/preferences'
 import { Badge, Card, Figure, Segmented } from '@/components/ui'
-import { round } from '@/engine'
 
 const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'men', label: 'Men' },
@@ -10,7 +12,6 @@ const CATEGORIES: { value: Category; label: string }[] = [
   { value: 'unisex', label: 'Unisex' },
 ]
 
-/** The systems a size can be given in. The lengths are handled separately. */
 const SIZE_SYSTEMS: System[] = ['us', 'uk', 'eu', 'br', 'jp']
 
 export function ConvertPage() {
@@ -30,8 +31,25 @@ export function ConvertPage() {
     setFootMm,
     conversion,
   } = useConvert()
+  const { preferences } = usePreferences()
+  const unit = preferences.lengthUnit
+
+  // Local draft string keeps trailing decimals while typing (e.g. "27." or "10.").
+  const [footDraft, setFootDraft] = useState<{
+    unit: 'cm' | 'in'
+    mm: number | null
+    text: string
+  } | null>(null)
+
+  const formattedInput =
+    footMm === null ? '' : String(round(unit === 'in' ? footMm / 25.4 : footMm / 10, unit === 'in' ? 2 : 1))
+  const footInputValue =
+    footDraft && footDraft.unit === unit && footDraft.mm === footMm ? footDraft.text : formattedInput
 
   const available = charts.filter((one) => one.category === category)
+  const lengthSpan = conversion
+    ? formatLengthRange(conversion.minMm, conversion.maxMm, unit)
+    : null
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
@@ -90,7 +108,7 @@ export function ConvertPage() {
                       onClick={() => setSystem(one)}
                       aria-pressed={system === one}
                       data-testid={`system-${one}`}
-                      className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
                         system === one
                           ? 'border-sole-500 bg-sole-500/15 text-sole-400'
                           : 'border-ink-700 bg-ink-850 text-ink-400 hover:text-ink-200'
@@ -120,7 +138,9 @@ export function ConvertPage() {
           ) : (
             <div className="mt-3">
               <label className="label" htmlFor="foot">
-                The length of the foot, in centimetres
+                {unit === 'in'
+                  ? 'The length of the foot, in inches'
+                  : 'The length of the foot, in centimetres'}
               </label>
               <input
                 id="foot"
@@ -128,16 +148,22 @@ export function ConvertPage() {
                 data-testid="foot"
                 inputMode="decimal"
                 autoComplete="off"
-                placeholder="27.0"
-                value={footMm === null ? '' : String(round(footMm / 10, 1))}
+                placeholder={unit === 'in' ? '10.6' : '27.0'}
+                value={footInputValue}
                 onChange={(event) => {
-                  const value = Number(event.target.value.replace(',', '.'))
-                  setFootMm(event.target.value.trim() === '' || !Number.isFinite(value) ? null : value * 10)
+                  const text = event.target.value
+                  const value = Number(text.replace(',', '.'))
+                  const nextMm =
+                    text.trim() === '' || !Number.isFinite(value)
+                      ? null
+                      : value * (unit === 'in' ? 25.4 : 10)
+                  setFootDraft({ unit, mm: nextMm, text })
+                  setFootMm(nextMm)
                 }}
               />
               <p className="mt-2 text-xs text-ink-500">
-                Measure the foot from the heel to the longest toe, with the weight on the foot, and
-                add half a centimetre for the sock.
+                Measure the foot from the heel to the longest toe, with weight on the foot, and add
+                {unit === 'in' ? ' 0.2 in' : ' half a centimetre'} for the sock.
               </p>
             </div>
           )}
@@ -156,19 +182,15 @@ export function ConvertPage() {
               }
             >
               <div className="grid gap-x-6 gap-y-0 sm:grid-cols-2" data-testid="result">
-                <Figure
-                  label="United States"
-                  value={conversion.labels.us ?? '-'}
-                  testId="out-us"
-                />
+                <Figure label="United States" value={conversion.labels.us ?? '-'} testId="out-us" />
                 <Figure label="United Kingdom" value={conversion.labels.uk ?? '-'} testId="out-uk" />
                 <Figure label="European" value={conversion.labels.eu ?? '-'} testId="out-eu" />
                 <Figure label="Brazil" value={conversion.labels.br ?? '-'} testId="out-br" />
                 <Figure label="Japan" value={conversion.labels.jp ?? '-'} testId="out-jp" />
                 <Figure
                   label="Length of foot"
-                  value={`${round(conversion.minMm / 10, 1)} to ${round(conversion.maxMm / 10, 1)} cm`}
-                  hint={`${round(conversion.minMm / 25.4, 2)} to ${round(conversion.maxMm / 25.4, 2)} in`}
+                  value={lengthSpan?.primary ?? '-'}
+                  hint={lengthSpan?.secondary}
                   testId="out-foot"
                 />
               </div>

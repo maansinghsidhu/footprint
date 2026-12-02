@@ -52,3 +52,8 @@ tools/emulator-run.log
 
 # The Firebase config is generated per project and carries a live API key
 android/app/google-services.json
+android/app/src/play/google-services.json
+*.keystore
+*.jks
+graphify-out/
+android/app/src/play/google-services.json

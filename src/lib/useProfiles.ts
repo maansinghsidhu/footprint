@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { flavorBackend } from '@flavor'
 import { useAuth } from '@/auth/AuthContext'
 import { useEntitlements } from '@/state/EntitlementContext'
 import {
@@ -8,29 +9,42 @@ import {
   saveLocalProfile,
   type Profile,
 } from '@/lib/profiles'
-import {
-  deleteCloudProfile,
-  listCloudProfiles,
-  saveCloudProfile,
-} from '@/lib/profiles-cloud'
 
-/**
- * The people whose feet are measured.
- *
- * The list lives on the device and, for a signed-in account, in the cloud.
- * The two are merged, newest copy wins, so a person saved on one device
- * shows up on the other.
- */
 export type SyncState = 'idle' | 'syncing' | 'error'
+
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = 8000): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const id = setTimeout(() => reject(new Error('Sync timed out')), ms)
+    promise.then(
+      (v) => {
+        clearTimeout(id)
+        resolve(v)
+      },
+      (err) => {
+        clearTimeout(id)
+        reject(err)
+      },
+    )
+  })
+}
 
 export function useProfiles() {
   const { user } = useAuth()
   const { entitlements } = useEntitlements()
-  const syncsToCloud = user !== null && entitlements.profiles
+  const syncsToCloud =
+    flavorBackend.flavor === 'play' &&
+    flavorBackend.isFirebaseConfigured &&
+    user !== null &&
+    entitlements.profiles
   const [profiles, setProfiles] = useState<Profile[]>(() => listLocalProfiles())
   const [syncState, setSyncState] = useState<SyncState>(() =>
     syncsToCloud ? 'syncing' : 'idle',
   )
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null)
 
   const syncKey = syncsToCloud && user ? user.uid : null
   const [lastSyncKey, setLastSyncKey] = useState<string | null>(syncKey)
@@ -39,34 +53,61 @@ export function useProfiles() {
     setSyncState(syncKey ? 'syncing' : 'idle')
   }
 
-  const load = useCallback(async () => {
+  const refreshLocal = useCallback(() => {
+    setProfiles(listLocalProfiles())
+  }, [])
+
+  const load = useCallback(async (): Promise<boolean> => {
     if (!syncsToCloud || !user) {
       setProfiles(listLocalProfiles())
-      return
+      setSyncState('idle')
+      return false
+    }
+    if (isOffline()) {
+      setProfiles(listLocalProfiles())
+      setSyncState('error')
+      return false
     }
     setSyncState('syncing')
     try {
-      const cloud = await listCloudProfiles(user.uid)
-      setProfiles(mergeProfiles(listLocalProfiles(), cloud))
+      const local = listLocalProfiles()
+      const cloud = await withTimeout(flavorBackend.listCloudProfiles(user.uid))
+      const merged = mergeProfiles(local, cloud)
+      for (const one of merged) {
+        saveLocalProfile(one)
+      }
+      const cloudById = new Map(cloud.map((c) => [c.id, c]))
+      for (const one of merged) {
+        const remote = cloudById.get(one.id)
+        if (!remote || one.updatedAt > remote.updatedAt) {
+          await withTimeout(flavorBackend.saveCloudProfile(user.uid, one))
+        }
+      }
+      setProfiles(merged)
       setSyncState('idle')
+      setLastSyncedAt(Date.now())
+      return true
     } catch {
-      // The device copy still works. The cloud copy is not available right
-      // now, so say so rather than showing a stale list as if it were current.
       setProfiles(listLocalProfiles())
       setSyncState('error')
+      return false
     }
   }, [syncsToCloud, user])
 
-  // Pull the cloud copy in the background. The state changes happen in the
-  // promise callbacks, so the list renders the device copy straight away.
   useEffect(() => {
     if (!syncsToCloud || !user) return
     let cancelled = false
-    listCloudProfiles(user.uid)
+    const req = isOffline()
+      ? Promise.reject(new Error('offline'))
+      : withTimeout(flavorBackend.listCloudProfiles(user.uid))
+    req
       .then((cloud) => {
         if (cancelled) return
-        setProfiles(mergeProfiles(listLocalProfiles(), cloud))
+        const merged = mergeProfiles(listLocalProfiles(), cloud)
+        for (const one of merged) saveLocalProfile(one)
+        setProfiles(merged)
         setSyncState('idle')
+        setLastSyncedAt(Date.now())
       })
       .catch(() => {
         if (cancelled) return
@@ -78,19 +119,16 @@ export function useProfiles() {
     }
   }, [syncsToCloud, user])
 
-  /** Keep a profile, here and in the cloud. */
   const save = useCallback(
     async (profile: Profile) => {
       saveLocalProfile(profile)
       setProfiles((current) =>
-        mergeProfiles(
-          [profile, ...current.filter((one) => one.id !== profile.id)],
-          [],
-        ),
+        mergeProfiles([profile, ...current.filter((one) => one.id !== profile.id)], []),
       )
-      if (!syncsToCloud || !user) return
+      if (!syncsToCloud || !user || isOffline()) return
       try {
-        await saveCloudProfile(user.uid, profile)
+        await withTimeout(flavorBackend.saveCloudProfile(user.uid, profile))
+        setLastSyncedAt(Date.now())
       } catch {
         setSyncState('error')
       }
@@ -102,15 +140,16 @@ export function useProfiles() {
     async (id: string) => {
       deleteLocalProfile(id)
       setProfiles((current) => current.filter((one) => one.id !== id))
-      if (!syncsToCloud || !user) return
+      if (!syncsToCloud || !user || isOffline()) return
       try {
-        await deleteCloudProfile(user.uid, id)
+        await withTimeout(flavorBackend.deleteCloudProfile(user.uid, id))
+        setLastSyncedAt(Date.now())
       } catch {
-        // Leaving a copy behind in the cloud is better than losing the delete.
+        /* local delete stays intact */
       }
     },
     [syncsToCloud, user],
   )
 
-  return { profiles, syncState, syncsToCloud, load, save, remove }
+  return { profiles, syncState, syncsToCloud, lastSyncedAt, load, refreshLocal, save, remove }
 }

@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { Route } from '@/lib/router'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { formatLength, readPreferences } from '@/lib/preferences'
 import { Card, Badge, Segmented } from '@/components/ui'
 import { PhotoOverlay } from '@/components/PhotoOverlay'
 import { readPhoto, type Photo } from '@/lib/photo'
@@ -12,7 +13,6 @@ import { MARKS_REFERENCE_MM } from '@/vision/sheet-marks'
 import { CARD_MM, fallbackCardReference, findCard, findSheetMarks } from '@/vision/detect'
 import { measureBetween, measureFoot } from '@/vision/measure'
 import type { FootMeasurement, Point, Quad, Reference } from '@/vision/types'
-import { round } from '@/engine'
 
 /**
  * The measuring screen.
@@ -36,6 +36,8 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
   const [busy, setBusy] = useState(false)
   const [person, setPerson] = useState('')
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory())
+  const cameraRef = useRef<HTMLInputElement>(null)
+  const unit = readPreferences().lengthUnit
 
 
   /** Find the reference in the picture and measure the foot against it. */
@@ -226,10 +228,15 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
         </Card>
 
         <Card title="2. Take the picture">
-          <label className="btn btn-primary w-full cursor-pointer" htmlFor="camera">
+          <button
+            type="button"
+            className="btn btn-primary w-full"
+            onClick={() => cameraRef.current?.click()}
+          >
             {busy ? 'Reading the picture...' : photo ? 'Take another picture' : 'Take or choose a picture'}
-          </label>
+          </button>
           <input
+            ref={cameraRef}
             id="camera"
             type="file"
             accept="image/*"
@@ -249,18 +256,20 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
 
         <Card title="By hand instead">
           <label className="label" htmlFor="byhand">
-            The length of the foot, in centimetres
+            {unit === 'in'
+              ? 'The length of the foot, in inches'
+              : 'The length of the foot, in centimetres'}
           </label>
           <input
             id="byhand"
             className="field"
             inputMode="decimal"
-            placeholder="27.0"
+            placeholder={unit === 'in' ? '10.6' : '27.0'}
             data-testid="byhand"
             onBlur={(event) => {
               const value = Number(event.target.value.replace(',', '.'))
               if (!Number.isFinite(value) || value <= 0) return
-              setFootMm(value * 10)
+              setFootMm(value * (unit === 'in' ? 25.4 : 10))
               setMode('foot')
               onNavigate('convert')
             }}
@@ -316,13 +325,17 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                 <div className="mt-3 grid gap-x-6 sm:grid-cols-2">
                   <Figure
                     label="Length of the foot"
-                    value={`${round(measurement.lengthMm / 10, 1)} cm`}
-                    hint={`${round(measurement.lengthMm / 25.4, 2)} in`}
+                    value={formatLength(measurement.lengthMm, unit).primary}
+                    hint={formatLength(measurement.lengthMm, unit).secondary}
                     testId="measure-length"
                   />
                   <Figure
                     label="Width at the ball"
-                    value={measurement.widthMm ? `${round(measurement.widthMm / 10, 1)} cm` : '-'}
+                    value={
+                      measurement.widthMm
+                        ? formatLength(measurement.widthMm, unit).primary
+                        : '-'
+                    }
                   />
                 </div>
               )}
@@ -348,10 +361,10 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                   <label className="label" htmlFor="save-to">
                     Or keep it for somebody
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <select
                       id="save-to"
-                      className="field"
+                      className="field min-w-0 flex-1"
                       data-testid="save-to"
                       value={person}
                       onChange={(event) => setPerson(event.target.value)}
@@ -438,14 +451,14 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                   </span>
                   <button
                     type="button"
-                    className="tnum font-semibold text-sole-400"
+                    className="tnum inline-flex min-h-[44px] items-center font-semibold text-sole-400"
                     onClick={() => {
                       setFootMm(entry.lengthMm)
                       setMode('foot')
                       onNavigate('convert')
                     }}
                   >
-                    {round(entry.lengthMm / 10, 1)} cm
+                    {formatLength(entry.lengthMm, unit).primary}
                   </button>
                 </li>
               ))}
@@ -480,18 +493,19 @@ function BothFeet({ history }: { history: HistoryEntry[] }) {
   const right = history.find((entry) => entry.foot === 'right')
   if (!left || !right) return null
 
+  const unit = readPreferences().lengthUnit
   const longer = left.lengthMm >= right.lengthMm ? left : right
   const shorter = longer === left ? right : left
 
   return (
     <div className="mb-3 rounded-lg border border-ink-800 bg-ink-850 p-3 text-sm" data-testid="both-feet">
       <p className="text-ink-300">
-        The left foot is {round(left.lengthMm / 10, 1)} cm and the right is{' '}
-        {round(right.lengthMm / 10, 1)} cm.
+        The left foot is {formatLength(left.lengthMm, unit).primary} and the right is{' '}
+        {formatLength(right.lengthMm, unit).primary}.
       </p>
       <p className="mt-1 text-ink-400">
         A shoe is fitted to the longer foot, so the sizes are worked out from the{' '}
-        {round(longer.lengthMm / 10, 1)} cm one.
+        {formatLength(longer.lengthMm, unit).primary} one.
       </p>
       {Math.abs(longer.lengthMm - shorter.lengthMm) > 2 && (
         <p className="mt-1 text-ink-400">
@@ -545,10 +559,10 @@ function SetupDiagram() {
         <rect x="210" y="90" width="18" height="13" rx="2" fill="#d8c48a" />
         <rect x="212" y="107" width="22" height="4" rx="2" fill="#d8c48a" opacity="0.7" />
       </g>
-      <text x="132" y="168" textAnchor="middle" fontSize="10" fill="#8b95a6">
+      <text x="132" y="168" textAnchor="middle" fontSize="10" fontWeight="600" fill="#3d342a">
         the foot, with the heel at the edge
       </text>
-      <text x="236" y="140" textAnchor="middle" fontSize="10" fill="#8b95a6">
+      <text x="236" y="140" textAnchor="middle" fontSize="10" fontWeight="600" fill="#3d342a">
         a bank card
       </text>
     </svg>

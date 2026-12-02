@@ -4,4 +4,10 @@
     <string name="title_activity_main">Footprint</string>
     <string name="package_name">app.footprint.size</string>
     <string name="custom_url_scheme">app.footprint.size</string>
+    <string name="shortcut_measure_short">Measure</string>
+    <string name="shortcut_measure_long">Measure foot by camera</string>
+    <string name="shortcut_charts_short">Charts</string>
+    <string name="shortcut_charts_long">Browse brand charts</string>
+    <string name="shortcut_people_short">People</string>
+    <string name="shortcut_people_long">Saved household sizes</string>
 </resources>

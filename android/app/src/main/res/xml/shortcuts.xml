@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="measure_foot"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_measure_short"
+        android:shortcutLongLabel="@string/shortcut_measure_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="app.footprint.size://measure"
+            android:targetPackage="app.footprint.size"
+            android:targetClass="app.footprint.size.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="brand_charts"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_charts_short"
+        android:shortcutLongLabel="@string/shortcut_charts_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="app.footprint.size://charts"
+            android:targetPackage="app.footprint.size"
+            android:targetClass="app.footprint.size.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="saved_people"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_people_short"
+        android:shortcutLongLabel="@string/shortcut_people_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="app.footprint.size://people"
+            android:targetPackage="app.footprint.size"
+            android:targetClass="app.footprint.size.MainActivity" />
+    </shortcut>
+</shortcuts>

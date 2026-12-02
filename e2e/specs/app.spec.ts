@@ -86,8 +86,14 @@ test.describe('moving about', () => {
   test('shows the account page without an account', async ({ page }) => {
     await page.goto('/')
     await goTo(page, 'account')
+    await page.getByTestId('open-auth').click()
+
     await expect(page.getByTestId('sign-in-google')).toBeVisible()
-    await expect(page.getByText('Why there is an account at all')).toBeVisible()
+    await expect(page.getByTestId('email')).toBeVisible()
+    await expect(page.getByTestId('password')).toBeVisible()
+    await expect(page.getByTestId('toggle-password')).toBeVisible()
+    await expect(page.getByTestId('forgot-password')).toBeVisible()
+    await expect(page.getByTestId('continue-offline')).toBeVisible()
   })
 
   test('shows the help', async ({ page }) => {
@@ -99,21 +105,55 @@ test.describe('moving about', () => {
   test('can preview free vs pro locally on the account screen', async ({ page }) => {
     await page.goto('/')
     await goTo(page, 'account')
+    await page.getByTestId('developer-preview-section').locator('summary').click()
     await page.getByTestId('tier-preview-free').click()
-    await expect(page.getByText('Free preview').first()).toBeVisible()
+    await expect(page.getByText('Free Plan').first()).toBeVisible()
 
     // Core converter and on-device Measure stay open; Compare/People/Custom charts gate cleanly.
-    await goTo(page, 'matrix')
-    await expect(page.getByText(/paused in Free preview/i)).toBeVisible()
+    const desktopMatrix = page.getByTestId('nav-matrix')
+    if (await desktopMatrix.isVisible()) {
+      await desktopMatrix.click()
+    } else {
+      await goTo(page, 'charts')
+      await page.getByTestId('open-matrix').click()
+    }
+    await expect(page.getByTestId('upgrade-matrix')).toBeVisible()
 
     await goTo(page, 'people')
     await expect(page.getByTestId('person-add')).toBeDisabled()
+    await expect(page.getByTestId('upgrade-people')).toBeVisible()
 
     await goTo(page, 'charts')
-    await expect(page.getByText(/Adding custom brand charts is paused/i)).toBeVisible()
+    await expect(page.getByTestId('upgrade-custom-charts')).toBeVisible()
 
-    // Switch back to Pro preview restores full functionality.
-    await page.getByTestId('switch-pro-preview').first().click()
+    // Upgrade via the Subscription page and verify custom charts unlock again.
+    await page.getByTestId('upgrade-custom-charts').click()
+    await page.getByTestId('upgrade-pro').click()
+    await expect(page.getByTestId('subscription-status')).toBeVisible()
+
+    await goTo(page, 'charts')
     await expect(page.getByTestId('chart-add')).toBeVisible()
+  })
+
+  test('toggles theme, opens privacy policy modal, and shows subscription comparison', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await goTo(page, 'account')
+
+    await page.getByTestId('pref-theme-dark').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+    await page.getByTestId('open-privacy').click()
+    await expect(page.getByTestId('legal-modal')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible()
+    await page.getByTestId('legal-modal-close').click()
+    await expect(page.getByTestId('legal-modal')).toHaveCount(0)
+
+    await page.getByTestId('open-subscription').click()
+    await expect(page.getByTestId('plan-monthly')).toContainText('Monthly')
+    await expect(page.getByTestId('plan-yearly')).toContainText('Annual')
+    await expect(page.getByTestId('plan-lifetime')).toContainText('Lifetime')
+    await expect(page.getByTestId('restore-purchases')).toContainText('Restore Purchases')
   })
 })

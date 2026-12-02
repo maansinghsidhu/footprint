@@ -1,0 +1,9 @@
+First release.
+• Convert a size to the United States, United Kingdom, European, Brazilian and Japanese scales, and to centimetres and inches.
+• Men, women, children and unisex, each on the scales that are used for them.
+• Convert from a size or from the length of the foot, and get the same answer either way.
+• The brands' own charts, with the address they were read from and the date.
+• One foot in every brand, with the disagreements called out.
+• Measure a foot from a photograph, with a bank card for the scale.
+• The people in your household, with their sizes and a photo of the label.
+• Works with no signal, and no photograph ever leaves the phone.

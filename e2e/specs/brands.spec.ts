@@ -48,7 +48,13 @@ test.describe("the brands' charts", () => {
   })
 
   test('compares the brands with each other', async ({ page }) => {
-    await page.getByTestId(/nav(-mobile)?-matrix/).locator('visible=true').click()
+    const desktopMatrix = page.getByTestId('nav-matrix')
+    if (await desktopMatrix.isVisible()) {
+      await desktopMatrix.click()
+    } else {
+      await page.getByTestId(/nav(-mobile)?-charts/).locator('visible=true').click()
+      await page.getByTestId('open-matrix').click()
+    }
 
     await expect(page.getByTestId('matrix-rows')).toBeVisible()
     await expect(page.getByTestId('matrix-rows')).toContainText('Nike')

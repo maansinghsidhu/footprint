@@ -14,9 +14,10 @@
   --color-ink-100: #1b1510;
 
   /* The accent is the colour of brass on a classic Brannock measuring device. */
-  --color-sole-400: #935307;
+  --color-sole-400: #8b4d05;
   --color-sole-500: #9f5a08;
   --color-sole-600: #7c4404;
+  --color-sole-on-accent: #fffdf9;
 
   --color-meadow-400: #15803d;
   --color-meadow-600: #16a34a;
@@ -28,6 +29,33 @@
     'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-serif: Georgia, Cambria, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, monospace;
+}
+
+/* Deep Espresso Leather Dark Mode — AA+ contrast across all surfaces */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink-950: #120e0b;
+  --color-ink-900: #1c1612;
+  --color-ink-850: #271f19;
+  --color-ink-800: #3a2f26;
+  --color-ink-700: #514337;
+  --color-ink-600: #7d6d5d;
+  --color-ink-500: #a89987;
+  --color-ink-400: #c5b7a5;
+  --color-ink-300: #dfd5c7;
+  --color-ink-200: #efe7da;
+  --color-ink-100: #f8f2e8;
+
+  --color-sole-400: #e8a54b;
+  --color-sole-500: #d98a2b;
+  --color-sole-600: #b86f18;
+  --color-sole-on-accent: #1b1510;
+
+  --color-meadow-400: #4ade80;
+  --color-meadow-600: #22c55e;
+
+  --color-alert-400: #f87171;
+  --color-alert-600: #ef4444;
 }
 
 @layer base {
@@ -50,7 +78,6 @@
     overscroll-behavior-y: none;
   }
 
-  /* Tabular numbers everywhere so columns of figures line up. */
   .tnum,
   input[type='number'] {
     font-variant-numeric: tabular-nums;
@@ -86,11 +113,12 @@
     background-color: var(--color-ink-900);
     border: 1px solid var(--color-ink-800);
     border-radius: 0.875rem;
-    box-shadow: 0 1px 3px rgb(27 21 16 / 0.06);
+    box-shadow: 0 1px 3px rgb(27 21 16 / 0.08);
   }
 
   .field {
     width: 100%;
+    min-height: 44px;
     background-color: var(--color-ink-850);
     border: 1px solid var(--color-ink-700);
     border-radius: 0.625rem;
@@ -106,7 +134,7 @@
 
   .field:focus {
     border-color: var(--color-sole-500);
-    box-shadow: 0 0 0 3px rgb(159 90 8 / 0.16);
+    box-shadow: 0 0 0 3px rgb(159 90 8 / 0.22);
   }
 
   .field:disabled {
@@ -129,6 +157,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    min-height: 44px;
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
     font-size: 0.875rem;
@@ -141,6 +170,11 @@
     border: 1px solid transparent;
   }
 
+  .btn:focus-visible {
+    outline: 2px solid var(--color-sole-500);
+    outline-offset: 2px;
+  }
+
   .btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
@@ -148,7 +182,7 @@
 
   .btn-primary {
     background-color: var(--color-sole-500);
-    color: #fffdf9;
+    color: var(--color-sole-on-accent);
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -157,13 +191,23 @@
 
   .btn-ghost {
     background-color: transparent;
-    color: var(--color-ink-300);
+    color: var(--color-ink-200);
     border-color: var(--color-ink-700);
   }
 
   .btn-ghost:hover:not(:disabled) {
-    background-color: var(--color-ink-800);
+    background-color: var(--color-ink-850);
     color: var(--color-ink-100);
+  }
+
+  .btn-danger {
+    background-color: rgb(185 28 28 / 0.12);
+    color: var(--color-alert-400);
+    border-color: rgb(185 28 28 / 0.35);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background-color: rgb(185 28 28 / 0.2);
   }
 }
 

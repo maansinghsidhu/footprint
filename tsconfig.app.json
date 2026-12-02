@@ -23,7 +23,8 @@
 
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@flavor": ["./src/play/index.ts"]
     }
   },
   "include": ["src"]
