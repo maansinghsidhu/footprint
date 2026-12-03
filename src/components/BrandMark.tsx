@@ -1,18 +1,18 @@
+import { useI18n } from '@/i18n'
+
 /**
  * Bespoke Brannock-ledger vector illustrations matching Footprint's design identity.
  */
 export function AuthHeroIllustration({ isFoss = false }: { isFoss?: boolean }) {
+  const { t } = useI18n()
+
   return (
     <div className="relative overflow-hidden rounded-xl border border-ink-800 bg-ink-850 p-4">
       <svg
         viewBox="0 0 360 132"
         className="h-auto w-full"
         role="img"
-        aria-label={
-          isFoss
-            ? 'Footprint Brannock caliper emblem for local-only storage'
-            : 'Footprint Brannock caliper emblem with optional cloud backup'
-        }
+        aria-label={isFoss ? t('brandHeroAriaFoss') : t('brandHeroAriaPlay')}
       >
         {/* Graduated brass ruler track */}
         <rect x="16" y="20" width="328" height="92" rx="14" fill="var(--color-ink-900)" stroke="var(--color-ink-700)" strokeWidth="1.5" />
@@ -51,10 +51,10 @@ export function AuthHeroIllustration({ isFoss = false }: { isFoss?: boolean }) {
           letterSpacing="1.5"
           fill="var(--color-sole-400)"
         >
-          {isFoss ? 'ON-DEVICE LEDGER' : 'BRANNOCK CLOUD SYNC'}
+          {isFoss ? t('brandHeroTitleFoss') : t('brandHeroTitlePlay')}
         </text>
         <text x="192" y="75" fontSize="13" fontWeight="600" fill="var(--color-ink-100)">
-          {isFoss ? 'Zero trackers · Pure offline' : '27.0 cm · US 9.5 · EU 42.5'}
+          {isFoss ? t('brandHeroSubtitleFoss') : t('brandHeroSubtitlePlay')}
         </text>
       </svg>
     </div>
@@ -62,6 +62,8 @@ export function AuthHeroIllustration({ isFoss = false }: { isFoss?: boolean }) {
 }
 
 export function ProPlanIllustration() {
+  const { t } = useI18n()
+
   return (
     <div className="overflow-hidden rounded-xl border border-sole-500/35 bg-sole-500/10 p-4">
       <div className="flex items-center gap-4">
@@ -71,13 +73,8 @@ export function ProPlanIllustration() {
           </svg>
         </span>
         <div className="min-w-0">
-          <p className="font-serif text-base font-bold text-ink-100">
-            Every brand last, measured to the millimetre
-          </p>
-          <p className="mt-0.5 text-xs text-ink-300">
-            Unlock all 6 brand packs (126 brands), cross-brand matrix comparisons, custom brand
-            charts, and unlimited household profiles.
-          </p>
+          <p className="font-serif text-base font-bold text-ink-100">{t('proHeroTitle')}</p>
+          <p className="mt-0.5 text-xs text-ink-300">{t('proHeroSubtitle')}</p>
         </div>
       </div>
     </div>

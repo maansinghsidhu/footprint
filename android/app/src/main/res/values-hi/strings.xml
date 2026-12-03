@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">फुटप्रिंट</string>
+    <string name="title_activity_main">फुटप्रिंट</string>
+    <string name="shortcut_measure_short">मापें</string>
+    <string name="shortcut_measure_long">कैमरे से पैर मापें</string>
+    <string name="shortcut_charts_short">चार्ट</string>
+    <string name="shortcut_charts_long">ब्रांड चार्ट देखें</string>
+    <string name="shortcut_people_short">लोग</string>
+    <string name="shortcut_people_long">सहेजे गए घरेलू साइज़</string>
+</resources>

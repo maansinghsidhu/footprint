@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Footprint</string>
     <string name="title_activity_main">Footprint</string>
-    <string name="package_name">app.footprint.size</string>
-    <string name="custom_url_scheme">app.footprint.size</string>
+    <string name="package_name" translatable="false">app.footprint.size</string>
+    <string name="custom_url_scheme" translatable="false">app.footprint.size</string>
     <string name="shortcut_measure_short">Measure</string>
     <string name="shortcut_measure_long">Measure foot by camera</string>
     <string name="shortcut_charts_short">Charts</string>

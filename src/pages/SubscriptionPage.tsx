@@ -1,55 +1,13 @@
 import { useState } from 'react'
 import { useAuth } from '@/auth/AuthContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { useI18n } from '@/i18n'
 import type { Route } from '@/lib/router'
 import { ProPlanIllustration } from '@/components/BrandMark'
 import { Badge, Card } from '@/components/ui'
 import type { LegalDoc } from '@/components/LegalModal'
 
 type PlanId = 'monthly' | 'yearly' | 'lifetime'
-
-const PLANS: {
-  id: PlanId
-  name: string
-  price: string
-  period: string
-  badge?: string
-  note: string
-}[] = [
-  {
-    id: 'monthly',
-    name: 'Monthly',
-    price: '$2.99',
-    period: 'per month',
-    note: 'Cancel anytime in Google Play.',
-  },
-  {
-    id: 'yearly',
-    name: 'Annual',
-    price: '$19.99',
-    period: 'per year',
-    badge: 'Save 44%',
-    note: 'Best value for year-round shoe shopping.',
-  },
-  {
-    id: 'lifetime',
-    name: 'Lifetime',
-    price: '$39.99',
-    period: 'one-time',
-    badge: 'No renewal',
-    note: 'Unlock every brand pack and tool permanently.',
-  },
-]
-
-const COMPARISON: { feature: string; free: string; pro: string }[] = [
-  { feature: '7 Size Systems (US, UK, EU, BR, JP, cm, in)', free: 'Included', pro: 'Included' },
-  { feature: 'Camera Foot Measurement & Calibration PDF', free: 'Included', pro: 'Included' },
-  { feature: 'Everyday Brand Pack', free: 'Included', pro: 'Included' },
-  { feature: 'All 6 Brand Packs (126 brands, 38 verified)', free: 'Everyday only', pro: 'All 6 packs' },
-  { feature: 'Cross-Brand Side-by-Side Matrix', free: 'Locked', pro: 'Unlimited' },
-  { feature: 'Custom Brand Charts & Label Photos', free: 'Locked', pro: 'Unlimited' },
-  { feature: 'Household People Profiles & Cloud Sync', free: 'Locked', pro: 'Unlimited' },
-]
 
 export function SubscriptionPage({
   onNavigate,
@@ -60,22 +18,66 @@ export function SubscriptionPage({
 }) {
   const { flavor } = useAuth()
   const { tier, setTier } = useEntitlements()
+  const { t } = useI18n()
   const [selectedPlan, setSelectedPlan] = useState<PlanId>('yearly')
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
 
+  const plans: {
+    id: PlanId
+    name: string
+    price: string
+    period: string
+    badge?: string
+    note: string
+  }[] = [
+    {
+      id: 'monthly',
+      name: t('subPlanMonthlyName'),
+      price: '$2.99',
+      period: t('subPlanMonthlyPeriod'),
+      note: t('subPlanMonthlyNote'),
+    },
+    {
+      id: 'yearly',
+      name: t('subPlanYearlyName'),
+      price: '$19.99',
+      period: t('subPlanYearlyPeriod'),
+      badge: t('subPlanYearlyBadge'),
+      note: t('subPlanYearlyNote'),
+    },
+    {
+      id: 'lifetime',
+      name: t('subPlanLifetimeName'),
+      price: '$39.99',
+      period: t('subPlanLifetimePeriod'),
+      badge: t('subPlanLifetimeBadge'),
+      note: t('subPlanLifetimeNote'),
+    },
+  ]
+
+  const comparison: { feature: string; free: string; pro: string }[] = [
+    { feature: t('subRow7Systems'), free: t('subValIncluded'), pro: t('subValIncluded') },
+    { feature: t('subRowCamera'), free: t('subValIncluded'), pro: t('subValIncluded') },
+    { feature: t('subRowEverydayPack'), free: t('subValIncluded'), pro: t('subValIncluded') },
+    { feature: t('subRowAllBrands'), free: t('subValEverydayOnly'), pro: t('subValAll6Packs') },
+    { feature: t('subRowMatrix'), free: t('subValLocked'), pro: t('subValUnlimited') },
+    { feature: t('subRowCustomCharts'), free: t('subValLocked'), pro: t('subValUnlimited') },
+    { feature: t('subRowHouseholdSync'), free: t('subValLocked'), pro: t('subValUnlimited') },
+  ]
+
   const handleActivate = () => {
     setTier('pro')
-    const chosen = PLANS.find((p) => p.id === selectedPlan)
+    const chosen = plans.find((p) => p.id === selectedPlan)
     setStatusMessage(
       flavor === 'foss'
-        ? 'Footprint Pro tools are unlocked on this device.'
-        : `${chosen?.name ?? 'Footprint Pro'} features are active on this device.`,
+        ? t('subStatusFossUnlocked')
+        : t('subStatusPlanActive', { plan: chosen?.name ?? t('settingsPlanProName') }),
     )
   }
 
   const handleRestore = () => {
     setTier('pro')
-    setStatusMessage('Entitlements refreshed. Pro features are active on this device.')
+    setStatusMessage(t('subStatusRestored'))
   }
 
   return (
@@ -86,27 +88,25 @@ export function SubscriptionPage({
           className="btn btn-ghost px-3 py-1.5 text-xs"
           onClick={() => onNavigate('account')}
         >
-          &larr; Back to Settings
+          {t('subBackToSettings')}
         </button>
         <Badge tone={tier === 'pro' ? 'good' : 'neutral'} data-testid="current-plan-badge">
-          {tier === 'pro' ? 'Footprint Pro' : 'Footprint Free'}
+          {tier === 'pro' ? t('settingsPlanProName') : t('settingsPlanFreeName')}
         </Badge>
       </div>
 
       <ProPlanIllustration />
 
       <Card
-        title="Your plan"
+        title={t('subYourPlanTitle')}
         action={
           <Badge tone={tier === 'pro' ? 'good' : 'warn'}>
-            {tier === 'pro' ? 'Pro Active' : 'Free Plan'}
+            {tier === 'pro' ? t('subBadgeProActive') : t('freePlanBadge')}
           </Badge>
         }
       >
         <p className="text-sm text-ink-300">
-          {tier === 'pro'
-            ? 'All 6 brand packs, the cross-brand comparison matrix, custom brand charts, and household people profiles are unlocked.'
-            : 'Core conversions, the Everyday brand pack, and on-device camera foot measurement are always free. Upgrade to unlock all 126 brands, cross-brand compare, custom charts, and household profiles.'}
+          {tier === 'pro' ? t('subPlanProSummary') : t('subPlanFreeSummary')}
         </p>
 
         {statusMessage && (
@@ -119,9 +119,9 @@ export function SubscriptionPage({
         )}
       </Card>
 
-      <Card title="Choose a plan">
+      <Card title={t('subChoosePlanTitle')}>
         <div className="grid gap-3 sm:grid-cols-3">
-          {PLANS.map((plan) => {
+          {plans.map((plan) => {
             const active = selectedPlan === plan.id
             return (
               <button
@@ -130,7 +130,7 @@ export function SubscriptionPage({
                 data-testid={`plan-${plan.id}`}
                 aria-pressed={active}
                 onClick={() => setSelectedPlan(plan.id)}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-colors ${
                   active
                     ? 'border-sole-500 bg-sole-500/12'
                     : 'border-ink-800 bg-ink-850 hover:border-ink-700'
@@ -157,7 +157,7 @@ export function SubscriptionPage({
             data-testid="upgrade-pro"
             onClick={handleActivate}
           >
-            {tier === 'pro' ? 'Pro Unlocked' : 'Unlock Footprint Pro'}
+            {tier === 'pro' ? t('subProUnlockedBtn') : t('subUnlockProBtn')}
           </button>
           <button
             type="button"
@@ -165,7 +165,7 @@ export function SubscriptionPage({
             data-testid="restore-purchases"
             onClick={handleRestore}
           >
-            Restore Purchases
+            {t('subRestorePurchasesBtn')}
           </button>
           {flavor === 'play' && (
             <a
@@ -175,27 +175,27 @@ export function SubscriptionPage({
               className="btn btn-ghost"
               data-testid="manage-subscription"
             >
-              Manage Subscription
+              {t('subManageSubscriptionBtn')}
             </a>
           )}
         </div>
       </Card>
 
-      <Card title="Free vs Pro comparison">
+      <Card title={t('subComparisonTitle')}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-ink-800 text-left text-xs uppercase tracking-wide text-ink-500">
-                <th className="py-2 pr-4">Feature</th>
-                <th className="py-2 pr-4">Free</th>
-                <th className="py-2">Pro</th>
+              <tr className="border-b border-ink-800 text-start text-xs uppercase tracking-wide text-ink-500">
+                <th className="py-2 pe-4">{t('subColFeature')}</th>
+                <th className="py-2 pe-4">{t('subColFree')}</th>
+                <th className="py-2">{t('subColPro')}</th>
               </tr>
             </thead>
             <tbody>
-              {COMPARISON.map((row) => (
+              {comparison.map((row) => (
                 <tr key={row.feature} className="border-b border-ink-850 last:border-0">
-                  <td className="py-2.5 pr-4 font-medium text-ink-200">{row.feature}</td>
-                  <td className="py-2.5 pr-4 text-ink-400">{row.free}</td>
+                  <td className="py-2.5 pe-4 font-medium text-ink-200">{row.feature}</td>
+                  <td className="py-2.5 pe-4 text-ink-400">{row.free}</td>
                   <td className="py-2.5 font-semibold text-sole-400">{row.pro}</td>
                 </tr>
               ))}
@@ -209,7 +209,7 @@ export function SubscriptionPage({
             onClick={() => onOpenLegal('terms')}
             className="inline-flex min-h-[44px] items-center font-semibold text-sole-400 hover:underline"
           >
-            Terms of Service
+            {t('settingsTermsLink')}
           </button>
           <span className="self-center" aria-hidden="true">
             &middot;
@@ -219,7 +219,7 @@ export function SubscriptionPage({
             onClick={() => onOpenLegal('privacy')}
             className="inline-flex min-h-[44px] items-center font-semibold text-sole-400 hover:underline"
           >
-            Privacy Policy
+            {t('settingsPrivacyPolicyLink')}
           </button>
         </div>
       </Card>

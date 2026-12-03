@@ -1,0 +1,15 @@
+Kebanyakan konverter langsung mengubah US 9 menjadi EU 42. Itu bukan konversi akurat, melainkan tebakan, karena skala Eropa bergerak setengah angka sedangkan AS dan Inggris per sepertiga inci.
+
+Footprint mengubah ukuran menjadi panjang kaki sebenarnya dalam milimeter lalu membacanya di setiap skala lain, dan memberi tahu jika satu ukuran mencakup lebih dari satu nomor.
+
+Fitur utama
+• Semua sistem: Amerika Serikat (US), Inggris (UK), Eropa (EU), sentimeter, inci, Brasil (BR), dan Jepang (JP / Mondopoint).
+• Semua kategori: pria, wanita, anak-anak, dan uniseks sesuai skala aslinya.
+• Dari ukuran atau panjang kaki: masukkan ukuran atau panjang kaki untuk hasil yang sama persis.
+• Rentang penuh: menampilkan rentang panjang kaki dalam cm dan inci.
+• Tabel resmi merek: 126 merek tersedia, 38 di antaranya memiliki tabel resmi dari situs merek beserta tautan dan tanggal verifikasi.
+• Bandingkan antar merek: satu kaki, jawaban tiap merek, dan perbedaannya terlihat jelas.
+• Ukur kaki lewat kamera offline: letakkan kartu bank di kertas sebelah kaki, ambil foto, dan ukur hingga ketelitian sekitar 1 mm dengan penanda tumit dan jari yang bisa digeser.
+• Profil keluarga: simpan ukuran kedua kaki, ukuran sepatu yang dipakai, dan foto labelnya.
+
+Semua berjalan di ponsel tanpa akun dan tanpa sinyal. Foto kaki tidak pernah keluar dari ponsel Anda. Gratis, 100% offline-first, nol iklan, dan nol pelacak.

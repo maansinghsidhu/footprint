@@ -1,0 +1,9 @@
+Primer lanzamiento.
+• Convierte tallas a US, UK, EU, BR, JP, centímetros y pulgadas.
+• Hombre, mujer, niños y unisex con sus escalas reales.
+• Convierte desde talla o desde longitud del pie.
+• Tablas oficiales de marcas con enlace y fecha de lectura.
+• Compara un mismo pie en todas las marcas.
+• Mide el pie por cámara con una tarjeta bancaria como escala.
+• Perfiles familiares con fotos de etiquetas.
+• Funciona sin conexión; ninguna foto sale del teléfono.

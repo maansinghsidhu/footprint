@@ -1,0 +1,9 @@
+İlk sürüm.
+• US, UK, EU, BR, JP, santimetre ve inç arasında numara dönüştürme.
+• Erkek, kadın, çocuk ve uniseks için gerçek ölçekler.
+• Numaradan veya ayak uzunluğundan çift yönlü hesaplama.
+• Kaynak adresi ve tarih içeren marka resmi tabloları.
+• Aynı ayağı tüm markalarda karşılaştırma.
+• Banka kartı ölçeğiyle fotoğraftan ayak ölçümü.
+• Etiket fotoğraflı hane kişi profilleri.
+• İnternetsiz çalışır; hiçbir fotoğraf telefondan çıkmaz.

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">フットプリント</string>
+    <string name="title_activity_main">フットプリント</string>
+    <string name="shortcut_measure_short">計測</string>
+    <string name="shortcut_measure_long">カメラで足を計測</string>
+    <string name="shortcut_charts_short">サイズ表</string>
+    <string name="shortcut_charts_long">ブランド別サイズ表を見る</string>
+    <string name="shortcut_people_short">家族</string>
+    <string name="shortcut_people_long">保存した家族のサイズ</string>
+</resources>

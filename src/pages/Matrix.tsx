@@ -3,7 +3,8 @@ import { BRANDS, chartForBrand, convertFootLength, round, type SizeChart } from 
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
 import { usePreferences } from '@/state/PreferencesContext'
-import { formatLength } from '@/lib/preferences'
+import { useI18n } from '@/i18n'
+import { chartLabel, formatLengthLocalized } from '@/i18n/engineDisplay'
 import { Badge, Card } from '@/components/ui'
 
 export function MatrixPage({
@@ -14,6 +15,7 @@ export function MatrixPage({
   const { chart, conversion } = useConvert()
   const { entitlements, setTier } = useEntitlements()
   const { preferences } = usePreferences()
+  const { t } = useI18n()
   const unit = preferences.lengthUnit
 
   const [footMm, setFootMm] = useState(() => conversion?.row.minMm ?? 270)
@@ -70,18 +72,15 @@ export function MatrixPage({
 
   if (!entitlements.crossBrand) {
     return (
-      <Card title="Your size in every brand">
-        <p className="text-sm text-ink-300">
-          Comparing your foot length across all 38 brand-specific size charts is included in
-          Footprint Pro.
-        </p>
+      <Card title={t('matrixTitle')}>
+        <p className="text-sm text-ink-300">{t('matrixProGate')}</p>
         <button
           type="button"
           className="btn btn-primary mt-3"
           data-testid="upgrade-matrix"
           onClick={() => (onNavigate ? onNavigate('subscription') : setTier('pro'))}
         >
-          View Pro Plans
+          {t('chartsViewProPlans')}
         </button>
       </Card>
     )
@@ -90,13 +89,15 @@ export function MatrixPage({
   return (
     <div className="space-y-4">
       <Card
-        title="Your size in every brand"
-        action={<Badge tone={sizes.size > 1 ? 'warn' : 'good'}>{sizes.size} sizes</Badge>}
+        title={t('matrixTitle')}
+        action={
+          <Badge tone={sizes.size > 1 ? 'warn' : 'good'}>
+            {t('matrixSizesBadge', { count: sizes.size })}
+          </Badge>
+        }
       >
         <label className="label" htmlFor="matrix-foot">
-          {unit === 'in'
-            ? 'The length of the foot, in inches'
-            : 'The length of the foot, in centimetres'}
+          {unit === 'in' ? t('convertFootLengthIn') : t('convertFootLengthCm')}
         </label>
         <input
           id="matrix-foot"
@@ -116,15 +117,10 @@ export function MatrixPage({
 
         {sizes.size > 1 && (
           <p className="mt-3 text-sm text-ink-300" data-testid="matrix-warning">
-            The brands do not agree on this size. {sizes.size} different sizes come out of one foot,
-            and the brands below say which.
+            {t('matrixDisagreeWarning', { count: sizes.size })}
           </p>
         )}
-        {sizes.size === 1 && (
-          <p className="mt-3 text-sm text-ink-300">
-            Every brand with a chart in the app says the same size for this foot.
-          </p>
-        )}
+        {sizes.size === 1 && <p className="mt-3 text-sm text-ink-300">{t('matrixAllAgree')}</p>}
 
         {disagreements.length > 0 && (
           <ul className="mt-2 space-y-1 text-sm text-ink-400">
@@ -137,27 +133,29 @@ export function MatrixPage({
         )}
       </Card>
 
-      <Card title="What each brand says">
+      <Card title={t('matrixWhatBrandsSay')}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-ink-800 text-left text-xs uppercase tracking-wide text-ink-500">
-                <th className="py-2 pr-4">Brand</th>
-                <th className="py-2 pr-4">US</th>
-                <th className="py-2 pr-4">UK</th>
-                <th className="py-2 pr-4">EU</th>
-                <th className="py-2">Foot</th>
+              <tr className="border-b border-ink-800 text-start text-xs uppercase tracking-wide text-ink-500">
+                <th className="py-2 pe-4">{t('matrixColBrand')}</th>
+                <th className="py-2 pe-4">{t('matrixColUs')}</th>
+                <th className="py-2 pe-4">{t('matrixColUk')}</th>
+                <th className="py-2 pe-4">{t('matrixColEu')}</th>
+                <th className="py-2">{t('matrixColFoot')}</th>
               </tr>
             </thead>
             <tbody data-testid="matrix-rows">
               {rows.map((row) => (
                 <tr key={`${row.brand}-${row.category}`} className="border-b border-ink-850">
-                  <td className="py-2 pr-4 font-semibold text-ink-100">{row.brand}</td>
-                  <td className="tnum py-2 pr-4">{row.us}</td>
-                  <td className="tnum py-2 pr-4">{row.uk}</td>
-                  <td className="tnum py-2 pr-4">{row.eu}</td>
+                  <td className="py-2 pe-4 font-semibold text-ink-100">{row.brand}</td>
+                  <td className="tnum py-2 pe-4">{row.us}</td>
+                  <td className="tnum py-2 pe-4">{row.uk}</td>
+                  <td className="tnum py-2 pe-4">{row.eu}</td>
                   <td className="tnum py-2 text-ink-400">
-                    {formatLength(row.chart.rows[0]?.minMm ?? 0, unit).primary} and up
+                    {t('matrixAndUp', {
+                      length: formatLengthLocalized(row.chart.rows[0]?.minMm ?? 0, unit, t).primary,
+                    })}
                   </td>
                 </tr>
               ))}
@@ -165,8 +163,7 @@ export function MatrixPage({
           </table>
         </div>
         <p className="mt-3 text-xs text-ink-500">
-          The brands&apos; own charts, each read from the brand&apos;s own size page. The chart
-          being used right now is {chart.label}.
+          {t('matrixFooter', { chart: chartLabel(chart, t) })}
         </p>
       </Card>
     </div>

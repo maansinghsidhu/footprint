@@ -1,0 +1,9 @@
+Rilis perdana.
+• Konversi ukuran sepatu ke US, UK, EU, BR, JP, sentimeter, dan inci.
+• Skala pria, wanita, anak, dan uniseks yang akurat.
+• Konversi dua arah dari ukuran maupun panjang kaki.
+• Tabel resmi merek lengkap dengan sumber dan tanggal baca.
+• Bandingkan satu panjang kaki di seluruh merek.
+• Ukur kaki dari foto memakai kartu bank sebagai skala.
+• Profil keluarga beserta ukuran dan foto label.
+• Bekerja offline; foto tidak pernah keluar dari ponsel.

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">فوت برينت</string>
+    <string name="title_activity_main">فوت برينت</string>
+    <string name="shortcut_measure_short">قياس</string>
+    <string name="shortcut_measure_long">قياس القدم بالكاميرا</string>
+    <string name="shortcut_charts_short">الجداول</string>
+    <string name="shortcut_charts_long">تصفح جداول الماركات</string>
+    <string name="shortcut_people_short">الأشخاص</string>
+    <string name="shortcut_people_long">المقاسات المحفوظة للعائلة</string>
+</resources>

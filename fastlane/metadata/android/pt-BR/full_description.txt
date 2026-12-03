@@ -1,0 +1,15 @@
+A maioria dos conversores pega um US 9 e devolve um EU 42. Isso não é conversão: é um chute que muda em cada marca e país, porque a escala europeia avança em metades e as escalas americana e britânica em terços de polegada.
+
+O Footprint converte um tamanho no comprimento real do pé que ele calça e lê esse comprimento em todas as outras escalas. Quando um número abrange mais de um tamanho em outro sistema, o app avisa em vez de escolher um aleatoriamente.
+
+O que o app faz
+• Todos os sistemas: Estados Unidos (US), Reino Unido (UK), Europa (EU), centímetros, polegadas, Brasil (BR) e Japão (JP / Mondopoint).
+• Para todos: masculino, feminino, infantil e unissex em suas escalas reais (incluindo Brannock infantil vs. numeração de loja).
+• Por tamanho ou comprimento do pé: digite o número ou o comprimento do pé e obtenha a mesma resposta nos dois sentidos.
+• Faixa completa, não apenas um número: mostra o intervalo exato de comprimento em cm e polegadas.
+• Tabelas próprias das marcas: 126 marcas cadastradas, 38 com tabela oficial lida no site da marca com link e data de verificação. As demais usam a tabela de mercado, sempre identificada.
+• Comparação entre marcas: um pé, a resposta de cada marca e as divergências destacadas.
+• Medição pela câmera offline: coloque um cartão bancário ao lado do pé sobre uma folha de papel, fotografe e meça com precisão de cerca de 1 mm, com ajuste manual do calcanhar e dedo.
+• Perfis da casa: guarde os dois pés, os tamanhos usados e fotos das etiquetas dos calçados.
+
+Tudo roda no aparelho, sem precisar de internet ou conta. Nenhuma foto do seu pé sai do telefone. Gratuito, 100% offline-first, zero anúncios e zero rastreadores.

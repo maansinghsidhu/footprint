@@ -1,0 +1,9 @@
+Première version.
+• Convertissez vers US, UK, EU, BR, JP, centimètres et pouces.
+• Homme, femme, enfant et unisexe sur leurs échelles exactes.
+• Conversion depuis une pointure ou une longueur de pied.
+• Tableaux officiels des marques avec URL source et date.
+• Comparez un pied à travers toutes les marques.
+• Mesurez un pied par photo avec une carte bancaire comme échelle.
+• Profils familiaux et photos d’étiquettes.
+• Fonctionne hors ligne ; aucune photo ne quitte l’appareil.

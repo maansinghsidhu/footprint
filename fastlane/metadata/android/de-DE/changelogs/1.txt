@@ -1,0 +1,9 @@
+Erste Veröffentlichung.
+• Größenumrechnung in US, UK, EU, BR, JP, Zentimeter und Zoll.
+• Herren, Damen, Kinder und Unisex auf ihren echten Skalen.
+• Umrechnung per Schuhgröße oder Fußlänge.
+• Offizielle Markentabellen mit Quell-URL und Prüfdatum.
+• Ein Fuß im Vergleich über alle Marken hinweg.
+• Kameramessung mit Bankkarte als Referenzmaßstab.
+• Haushaltsprofile mit gespeicherten Größen und Etikettenfotos.
+• Komplett offline nutzbar; kein Foto verlässt das Handy.

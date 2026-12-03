@@ -1,0 +1,15 @@
+La mayoría de conversores toman una US 9 y te dan una EU 42. Eso no es una conversión: es una suposición distinta en cada marca y país, porque la escala europea avanza en medios puntos y la americana y británica en tercios de pulgada.
+
+Footprint convierte una talla en la longitud real del pie que calza y lee esa longitud en todas las demás escalas. Cuando una talla cubre más de una talla en otro sistema, te lo dice en lugar de elegir una al azar.
+
+Qué hace
+• Todos los sistemas: Estados Unidos (US), Reino Unido (UK), Europa (EU), centímetros, pulgadas, Brasil (BR) y Japón (JP / Mondopoint).
+• Todo tipo de público: hombre, mujer, niño y unisex, cada uno en sus escalas reales (incluyendo la escala infantil Brannock frente a la de tiendas).
+• Por talla o por longitud del pie: introduce una talla o el largo del pie y obtén la misma respuesta exacta en ambos sentidos.
+• El rango completo, no solo un número: cada talla cubre una franja de longitud de pie y la app la muestra en cm y pulgadas.
+• Tablas propias de las marcas: 126 marcas conocidas, 38 con su tabla oficial transcrita desde la página de la marca con URL y fecha de lectura. El resto usa la tabla del mercado, indicándolo siempre.
+• Comparación entre marcas: un mismo pie, la respuesta de cada marca y sus diferencias destacadas.
+• Medición por cámara sin conexión: coloca una tarjeta bancaria junto al pie sobre un papel, haz la foto y mide el pie con precisión milimétrica. Mueve manualmente las marcas de talón, dedo y tarjeta cuando quieras.
+• Perfiles del hogar: guarda ambos pies, las tallas que usa cada persona y fotos de las etiquetas de sus zapatos.
+
+Todo funciona en el teléfono sin internet y sin cuenta obligatoria. Tus fotografías de pies nunca salen del dispositivo. Gratis, 100% offline-first, cero anuncios y cero rastreadores.

@@ -2,7 +2,13 @@ import { useCallback, useRef, useState } from 'react'
 import type { Route } from '@/lib/router'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
-import { formatLength, readPreferences } from '@/lib/preferences'
+import { readPreferences } from '@/lib/preferences'
+import { useI18n } from '@/i18n'
+import {
+  chartLabel,
+  formatLengthLocalized,
+  translateMeasureReason,
+} from '@/i18n/engineDisplay'
 import { Card, Badge, Segmented } from '@/components/ui'
 import { PhotoOverlay } from '@/components/PhotoOverlay'
 import { readPhoto, type Photo } from '@/lib/photo'
@@ -12,7 +18,7 @@ import { withFoot } from '@/lib/profiles'
 import { MARKS_REFERENCE_MM } from '@/vision/sheet-marks'
 import { CARD_MM, fallbackCardReference, findCard, findSheetMarks } from '@/vision/detect'
 import { measureBetween, measureFoot } from '@/vision/measure'
-import type { FootMeasurement, Point, Quad, Reference } from '@/vision/types'
+import type { Confidence, FootMeasurement, Point, Quad, Reference } from '@/vision/types'
 
 /**
  * The measuring screen.
@@ -24,6 +30,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
   const { setFootMm, setMode, chart } = useConvert()
   const { entitlements } = useEntitlements()
   const { profiles, save } = useProfiles()
+  const { t, intlLocale } = useI18n()
 
   const [photo, setPhoto] = useState<Photo | null>(null)
   const [reference, setReference] = useState<Reference | null>(null)
@@ -32,42 +39,51 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
   const [toe, setToe] = useState<Point | null>(null)
   const [quad, setQuad] = useState<Quad | null>(null)
   const [foot, setFoot] = useState<'left' | 'right'>('left')
-  const [error, setError] = useState<string | null>(null)
+  const [errorKey, setErrorKey] = useState<'notFound' | 'fallback' | 'readFailed' | null>(null)
+  const [rawError, setRawError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [person, setPerson] = useState('')
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory())
   const cameraRef = useRef<HTMLInputElement>(null)
   const unit = readPreferences().lengthUnit
 
+  const confidenceLabel = (confidence: Confidence) => {
+    switch (confidence) {
+      case 'high':
+        return t('confidenceHigh')
+      case 'medium':
+        return t('confidenceMedium')
+      case 'low':
+        return t('confidenceLow')
+    }
+  }
 
   /** Find the reference in the picture and measure the foot against it. */
-  const measure = useCallback(
-    (picture: Photo, found: Reference) => {
-      const result = measureFoot(picture.pixels, { reference: found })
-      setReference(found)
-      setQuad(found.quad)
-      if (!result) {
-        setMeasurement(null)
-        setHeel(null)
-        setToe(null)
-        setError(
-          'The foot could not be found in that picture. Check the marks below, or take the picture again with more light.',
-        )
-        return
-      }
-      setMeasurement(result)
-      setHeel(result.heel)
-      setToe(result.toe)
-      setError(null)
-    },
-    [],
-  )
+  const measure = useCallback((picture: Photo, found: Reference) => {
+    const result = measureFoot(picture.pixels, { reference: found })
+    setReference(found)
+    setQuad(found.quad)
+    if (!result) {
+      setMeasurement(null)
+      setHeel(null)
+      setToe(null)
+      setErrorKey('notFound')
+      setRawError(null)
+      return
+    }
+    setMeasurement(result)
+    setHeel(result.heel)
+    setToe(result.toe)
+    setErrorKey(null)
+    setRawError(null)
+  }, [])
 
   /** The picture has been taken. */
   const onPhoto = useCallback(
     async (file: File) => {
       setBusy(true)
-      setError(null)
+      setErrorKey(null)
+      setRawError(null)
       try {
         const picture = await readPhoto(file)
         setPhoto(picture)
@@ -98,11 +114,10 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
         // Nothing was found, so place a centered card box for manual corner adjustment.
         const fallback = fallbackCardReference(picture.pixels.width, picture.pixels.height)
         measure(picture, fallback)
-        setError(
-          'The reference could not be found automatically. Drag the four blue corners onto the card, then check the foot marks.',
-        )
+        setErrorKey('fallback')
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : 'That photograph could not be read.')
+        setErrorKey('readFailed')
+        setRawError(cause instanceof Error ? cause.message : null)
       } finally {
         setBusy(false)
       }
@@ -157,48 +172,54 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
     onNavigate('convert')
   }
 
+  const errorText =
+    errorKey === 'notFound'
+      ? t('measureErrFootNotFound')
+      : errorKey === 'fallback'
+        ? t('measureErrFallbackRef')
+        : errorKey === 'readFailed'
+          ? rawError ?? t('measureErrReadFailed')
+          : null
+
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
       <div className="space-y-3">
-        <Card title="1. Set the foot up">
+        <Card title={t('measureStep1Title')}>
           <SetupDiagram />
           <ul className="mt-3 space-y-2 text-sm text-ink-300">
             <li className="flex gap-2">
               <span aria-hidden="true" className="text-sole-500">
                 &middot;
               </span>
-              <span>Put a sheet of paper on a flat floor and stand on it.</span>
+              <span>{t('measureTipPaper')}</span>
             </li>
             <li className="flex gap-2">
               <span aria-hidden="true" className="text-sole-500">
                 &middot;
               </span>
-              <span>Put a bank card on the paper next to the foot, flat, not touching it.</span>
+              <span>{t('measureTipCard')}</span>
             </li>
             <li className="flex gap-2">
               <span aria-hidden="true" className="text-sole-500">
                 &middot;
               </span>
-              <span>
-                Wear the socks you would wear with the shoes, and stand with your weight on the
-                foot. A foot is longer when you stand on it.
-              </span>
+              <span>{t('measureTipSocks')}</span>
             </li>
             <li className="flex gap-2">
               <span aria-hidden="true" className="text-sole-500">
                 &middot;
               </span>
-              <span>Take the picture straight down, with the whole foot and the whole card in it.</span>
+              <span>{t('measureTipAngle')}</span>
             </li>
           </ul>
           <div className="mt-3">
             <Segmented
-              label="Which foot"
+              label={t('measureWhichFoot')}
               testId="foot"
               value={foot}
               options={[
-                { value: 'left', label: 'Left' },
-                { value: 'right', label: 'Right' },
+                { value: 'left', label: t('measureFootLeft') },
+                { value: 'right', label: t('measureFootRight') },
               ]}
               onChange={setFoot}
             />
@@ -219,21 +240,22 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               link.remove()
             }}
           >
-            Print the calibration sheet
+            {t('measurePrintSheet')}
           </button>
-          <p className="mt-2 text-xs text-ink-500">
-            The sheet has a grid and four black marks. The marks are what the camera measures
-            against, and the grid is for measuring by hand.
-          </p>
+          <p className="mt-2 text-xs text-ink-500">{t('measurePrintSheetHint')}</p>
         </Card>
 
-        <Card title="2. Take the picture">
+        <Card title={t('measureStep2Title')}>
           <button
             type="button"
             className="btn btn-primary w-full"
             onClick={() => cameraRef.current?.click()}
           >
-            {busy ? 'Reading the picture...' : photo ? 'Take another picture' : 'Take or choose a picture'}
+            {busy
+              ? t('measureReadingPicture')
+              : photo
+                ? t('measureTakeAnother')
+                : t('measureTakeOrChoose')}
           </button>
           <input
             ref={cameraRef}
@@ -249,16 +271,12 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               event.target.value = ''
             }}
           />
-          <p className="mt-3 text-xs text-ink-500">
-            The picture is measured on the phone and is never sent anywhere.
-          </p>
+          <p className="mt-3 text-xs text-ink-500">{t('measurePrivacyNote')}</p>
         </Card>
 
-        <Card title="By hand instead">
+        <Card title={t('measureByHandTitle')}>
           <label className="label" htmlFor="byhand">
-            {unit === 'in'
-              ? 'The length of the foot, in inches'
-              : 'The length of the foot, in centimetres'}
+            {unit === 'in' ? t('convertFootLengthIn') : t('convertFootLengthCm')}
           </label>
           <input
             id="byhand"
@@ -281,7 +299,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
         {photo ? (
           <>
             <Card
-              title="3. Check the marks"
+              title={t('measureStep3Title')}
               action={
                 measurement ? (
                   <Badge
@@ -293,7 +311,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                           : 'warn'
                     }
                   >
-                    {measurement.confidence} confidence
+                    {t('measureConfidenceBadge', { level: confidenceLabel(measurement.confidence) })}
                   </Badge>
                 ) : undefined
               }
@@ -316,33 +334,30 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                 onQuad={onQuad}
               />
 
-              <p className="mt-3 text-sm text-ink-300">
-                The red mark is the heel and the green one is the longest toe. Drag them if they are
-                in the wrong place. The blue corners are the card, and they can be moved too.
-              </p>
+              <p className="mt-3 text-sm text-ink-300">{t('measureMarksHelp')}</p>
 
               {measurement && (
                 <div className="mt-3 grid gap-x-6 sm:grid-cols-2">
                   <Figure
-                    label="Length of the foot"
-                    value={formatLength(measurement.lengthMm, unit).primary}
-                    hint={formatLength(measurement.lengthMm, unit).secondary}
+                    label={t('measureLengthLabel')}
+                    value={formatLengthLocalized(measurement.lengthMm, unit, t).primary}
+                    hint={formatLengthLocalized(measurement.lengthMm, unit, t).secondary}
                     testId="measure-length"
                   />
                   <Figure
-                    label="Width at the ball"
+                    label={t('measureWidthLabel')}
                     value={
                       measurement.widthMm
-                        ? formatLength(measurement.widthMm, unit).primary
+                        ? formatLengthLocalized(measurement.widthMm, unit, t).primary
                         : '-'
                     }
                   />
                 </div>
               )}
 
-              {error && (
+              {errorText && (
                 <p className="mt-3 text-sm text-alert-400" data-testid="measure-error">
-                  {error}
+                  {errorText}
                 </p>
               )}
 
@@ -353,13 +368,13 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                 disabled={!measurement}
                 onClick={useIt}
               >
-                Use this measurement
+                {t('measureUseBtn')}
               </button>
 
               {measurement && entitlements.profiles && profiles.length > 0 && (
                 <div className="mt-3">
                   <label className="label" htmlFor="save-to">
-                    Or keep it for somebody
+                    {t('measureSaveToLabel')}
                   </label>
                   <div className="flex flex-wrap gap-2">
                     <select
@@ -369,7 +384,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                       value={person}
                       onChange={(event) => setPerson(event.target.value)}
                     >
-                      <option value="">Somebody in the household</option>
+                      <option value="">{t('measureSelectPersonPlaceholder')}</option>
                       {profiles.map((one) => (
                         <option key={one.id} value={one.id}>
                           {one.name}
@@ -395,7 +410,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                         setPerson('')
                       }}
                     >
-                      Keep it
+                      {t('measureKeepItBtn')}
                     </button>
                   </div>
                 </div>
@@ -403,14 +418,14 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
             </Card>
 
             {measurement && measurement.reasons.length > 0 && (
-              <Card title="What the app noticed">
+              <Card title={t('measureNoticedTitle')}>
                 <ul className="space-y-2 text-sm text-ink-300" data-testid="measure-reasons">
                   {measurement.reasons.map((reason) => (
                     <li key={reason} className="flex gap-2">
                       <span aria-hidden="true" className="text-sole-500">
                         &middot;
                       </span>
-                      <span>{reason}</span>
+                      <span>{translateMeasureReason(reason, t)}</span>
                     </li>
                   ))}
                 </ul>
@@ -418,16 +433,14 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
             )}
           </>
         ) : (
-          <Card title="3. Check the marks">
-            <p className="text-sm text-ink-400">
-              Take a picture and the foot is measured on it. The picture stays on the phone.
-            </p>
+          <Card title={t('measureStep3Title')}>
+            <p className="text-sm text-ink-400">{t('measureEmptyHelp')}</p>
           </Card>
         )}
 
         {history.length > 0 && (
           <Card
-            title="Measured before"
+            title={t('measureHistoryTitle')}
             action={
               <button
                 type="button"
@@ -437,7 +450,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                   setHistory([])
                 }}
               >
-                Forget them
+                {t('measureForgetAll')}
               </button>
             }
           >
@@ -446,8 +459,15 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               {history.slice(0, 6).map((entry) => (
                 <li key={entry.id} className="flex items-baseline justify-between gap-3">
                   <span className="text-ink-300">
-                    {entry.foot === 'unknown' ? 'A foot' : `The ${entry.foot} foot`} ·{' '}
-                    {new Date(entry.at).toLocaleDateString()}
+                    {entry.foot === 'unknown'
+                      ? t('measureFootUnknown')
+                      : t('measureFootSpecific', {
+                          foot:
+                            entry.foot === 'left'
+                              ? t('measureFootLeft').toLowerCase()
+                              : t('measureFootRight').toLowerCase(),
+                        })}{' '}
+                    · {new Date(entry.at).toLocaleDateString(intlLocale)}
                   </span>
                   <button
                     type="button"
@@ -458,7 +478,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
                       onNavigate('convert')
                     }}
                   >
-                    {formatLength(entry.lengthMm, unit).primary}
+                    {formatLengthLocalized(entry.lengthMm, unit, t).primary}
                   </button>
                 </li>
               ))}
@@ -466,15 +486,10 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
           </Card>
         )}
 
-        <Card title="How accurate is this">
-          <p className="text-sm text-ink-300">
-            With the card found and the marks checked, the measurement is within about a
-            millimetre or two. With the marks left alone it can be three millimetres out, and the
-            app says how sure it is.
-          </p>
+        <Card title={t('measureAccuracyTitle')}>
+          <p className="text-sm text-ink-300">{t('measureAccuracyP1')}</p>
           <p className="mt-2 text-sm text-ink-300">
-            The chart it will use: {chart.label}. A tape measure is still the most accurate way
-            there is, and the app says so too.
+            {t('measureAccuracyP2', { chart: chartLabel(chart, t) })}
           </p>
         </Card>
       </div>
@@ -489,6 +504,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
  * worked out from.
  */
 function BothFeet({ history }: { history: HistoryEntry[] }) {
+  const { t } = useI18n()
   const left = history.find((entry) => entry.foot === 'left')
   const right = history.find((entry) => entry.foot === 'right')
   if (!left || !right) return null
@@ -498,20 +514,23 @@ function BothFeet({ history }: { history: HistoryEntry[] }) {
   const shorter = longer === left ? right : left
 
   return (
-    <div className="mb-3 rounded-lg border border-ink-800 bg-ink-850 p-3 text-sm" data-testid="both-feet">
+    <div
+      className="mb-3 rounded-lg border border-ink-800 bg-ink-850 p-3 text-sm"
+      data-testid="both-feet"
+    >
       <p className="text-ink-300">
-        The left foot is {formatLength(left.lengthMm, unit).primary} and the right is{' '}
-        {formatLength(right.lengthMm, unit).primary}.
+        {t('measureBothFeetSummary', {
+          left: formatLengthLocalized(left.lengthMm, unit, t).primary,
+          right: formatLengthLocalized(right.lengthMm, unit, t).primary,
+        })}
       </p>
       <p className="mt-1 text-ink-400">
-        A shoe is fitted to the longer foot, so the sizes are worked out from the{' '}
-        {formatLength(longer.lengthMm, unit).primary} one.
+        {t('measureBothFeetLonger', {
+          longer: formatLengthLocalized(longer.lengthMm, unit, t).primary,
+        })}
       </p>
       {Math.abs(longer.lengthMm - shorter.lengthMm) > 2 && (
-        <p className="mt-1 text-ink-400">
-          The two feet are more than two millimetres apart, which is worth mentioning to whoever
-          fits the shoes.
-        </p>
+        <p className="mt-1 text-ink-400">{t('measureBothFeetDiff')}</p>
       )}
     </div>
   )
@@ -536,7 +555,7 @@ function Figure({
         <span className="tnum text-lg font-bold text-ink-100" data-testid={testId}>
           {value}
         </span>
-        {hint && <span className="ml-2 text-xs text-ink-500">{hint}</span>}
+        {hint && <span className="ms-2 text-xs text-ink-500">{hint}</span>}
       </span>
     </div>
   )
@@ -544,8 +563,15 @@ function Figure({
 
 /** How to set the foot up, drawn rather than described. */
 function SetupDiagram() {
+  const { t } = useI18n()
+
   return (
-    <svg viewBox="0 0 320 190" className="w-full rounded-lg bg-ink-850" role="img" aria-label="A sheet of paper with a foot on it and a bank card beside it">
+    <svg
+      viewBox="0 0 320 190"
+      className="w-full rounded-lg bg-ink-850"
+      role="img"
+      aria-label={t('measureDiagramAria')}
+    >
       <rect x="24" y="14" width="272" height="162" rx="6" fill="#e8e6e0" />
       <g fill="#cea284">
         <ellipse cx="132" cy="86" rx="26" ry="58" />
@@ -560,10 +586,10 @@ function SetupDiagram() {
         <rect x="212" y="107" width="22" height="4" rx="2" fill="#d8c48a" opacity="0.7" />
       </g>
       <text x="132" y="168" textAnchor="middle" fontSize="10" fontWeight="600" fill="#3d342a">
-        the foot, with the heel at the edge
+        {t('measureDiagramFoot')}
       </text>
       <text x="236" y="140" textAnchor="middle" fontSize="10" fontWeight="600" fill="#3d342a">
-        a bank card
+        {t('measureDiagramCard')}
       </text>
     </svg>
   )

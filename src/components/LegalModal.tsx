@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useI18n } from '@/i18n'
 
 export type LegalDoc = 'privacy' | 'terms' | 'licenses'
 
@@ -13,6 +14,8 @@ export function LegalModal({
   supportEmail: string
   onClose: () => void
 }) {
+  const { t } = useI18n()
+
   useEffect(() => {
     if (!doc) return
     window.scrollTo({ top: 0 })
@@ -36,10 +39,10 @@ export function LegalModal({
         <div className="flex items-start justify-between gap-3 border-b border-ink-800 pb-3">
           <h2 id="legal-modal-title" className="font-serif text-lg font-bold text-ink-100">
             {doc === 'privacy'
-              ? 'Privacy Policy'
+              ? t('settingsPrivacyPolicyLink')
               : doc === 'terms'
-                ? 'Terms of Service'
-                : 'Open-Source Licenses'}
+                ? t('settingsTermsLink')
+                : t('legalLicensesTitle')}
           </h2>
           <button
             type="button"
@@ -47,85 +50,43 @@ export function LegalModal({
             className="btn btn-ghost px-3 py-1.5 text-xs"
             data-testid="legal-modal-close"
           >
-            Close
+            {t('legalCloseBtn')}
           </button>
         </div>
 
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-300">
           {doc === 'privacy' && (
             <>
-              <p>
-                Footprint (<code className="font-mono text-xs">app.footprint.size</code>) is built
-                offline-first. All size conversions, brand chart lookups, and camera foot
-                measurements run directly on your device.
-              </p>
-              <p className="font-semibold text-ink-100">
-                Foot photographs never leave your phone.
-              </p>
-              <p>
-                Images captured on the Measure tab are processed locally in memory and are never
-                uploaded or stored on any server.
-              </p>
-              {isFoss ? (
-                <p>
-                  This FOSS edition contains zero Firebase, zero Google Play Services, zero ads, and
-                  zero analytics. All saved people, custom charts, and preferences remain strictly on
-                  this device.
-                </p>
-              ) : (
-                <p>
-                  If you optionally sign in, only your email address, display name, saved household
-                  profiles (with any optional shoe-label photos you attach), and custom charts are
-                  synced to your private user record in Footprint&apos;s isolated database. You can
-                  delete your account and all cloud data anytime from Settings.
-                </p>
-              )}
+              <p>{t('legalPrivacyP1', { packageId: 'app.footprint.size' })}</p>
+              <p className="font-semibold text-ink-100">{t('legalPrivacyP2')}</p>
+              <p>{t('legalPrivacyP3')}</p>
+              <p>{isFoss ? t('legalPrivacyFoss') : t('legalPrivacyPlay')}</p>
               <p className="text-xs text-ink-500">
-                Support &amp; privacy inquiries: {supportEmail}
+                {t('legalPrivacySupport', { email: supportEmail })}
               </p>
             </>
           )}
 
           {doc === 'terms' && (
             <>
-              <p>
-                Footprint provides shoe size conversions based on published standards (ISO 9235,
-                ISO 2816, and Brannock scales) and transcribed brand size charts as a sizing guide.
+              <p>{t('legalTermsP1')}</p>
+              <p>{t('legalTermsP2')}</p>
+              <p>{t('legalTermsP3')}</p>
+              <p className="text-xs text-ink-500">
+                {t('legalTermsContact', { email: supportEmail })}
               </p>
-              <p>
-                Shoe fit also depends on width, volume, arch shape, and manufacturer last updates.
-                Always verify final fit against the retailer&apos;s current guide when purchasing
-                footwear.
-              </p>
-              <p>
-                Pro subscriptions and lifetime unlocks are managed through Google Play and can be
-                cancelled or restored via Google Play Subscriptions.
-              </p>
-              <p className="text-xs text-ink-500">Contact: {supportEmail}</p>
             </>
           )}
 
           {doc === 'licenses' && (
             <>
-              <p>Footprint includes open-source software and open sizing datasets:</p>
-              <ul className="list-disc space-y-1.5 pl-5 text-xs text-ink-300">
-                <li>
-                  <strong>Brand size chart transcriptions</strong> — derived from the MIT-licensed
-                  Stride project dataset and published market conversion tables.
-                </li>
-                <li>
-                  <strong>React &amp; React DOM</strong> — MIT License.
-                </li>
-                <li>
-                  <strong>Capacitor Android Runtime</strong> — MIT License.
-                </li>
-                <li>
-                  <strong>Tailwind CSS</strong> — MIT License.
-                </li>
-                <li>
-                  <strong>jsPDF &amp; jsPDF-AutoTable</strong> — MIT License (used offline for the
-                  printable calibration sheet).
-                </li>
+              <p>{t('legalLicensesIntro')}</p>
+              <ul className="list-disc space-y-1.5 ps-5 text-xs text-ink-300">
+                <li>{t('legalLicenseStride')}</li>
+                <li>{t('legalLicenseReact')}</li>
+                <li>{t('legalLicenseCapacitor')}</li>
+                <li>{t('legalLicenseTailwind')}</li>
+                <li>{t('legalLicenseJsPdf')}</li>
               </ul>
             </>
           )}

@@ -4,7 +4,8 @@ import { useProfiles } from '@/lib/useProfiles'
 import { useAuth } from '@/auth/AuthContext'
 import { useEntitlements } from '@/state/EntitlementContext'
 import { usePreferences } from '@/state/PreferencesContext'
-import { formatLength } from '@/lib/preferences'
+import { useI18n } from '@/i18n'
+import { formatLengthLocalized } from '@/i18n/engineDisplay'
 import {
   newProfile,
   decidingFoot,
@@ -30,6 +31,7 @@ export function PeoplePage({
   const { profiles, syncState, save, remove } = useProfiles()
   const { user } = useAuth()
   const { entitlements, setTier } = useEntitlements()
+  const { t } = useI18n()
 
   const [name, setName] = useState('')
   const [open, setOpen] = useState<string | null>(null)
@@ -45,37 +47,30 @@ export function PeoplePage({
   return (
     <div className="space-y-4">
       <Card
-        title="The people"
+        title={t('peopleTitle')}
         action={
           <Badge tone={syncState === 'error' ? 'warn' : 'good'}>
             {syncState === 'error'
-              ? 'Not syncing'
+              ? t('peopleSyncError')
               : user
                 ? syncState === 'syncing'
-                  ? 'Syncing'
-                  : 'Synced'
-                : 'On this phone'}
+                  ? t('peopleSyncing')
+                  : t('peopleSynced')
+                : t('peopleOnPhone')}
           </Badge>
         }
       >
-        <p className="text-sm text-ink-300">
-          Keep a profile for everyone whose feet you measure. Their sizes are kept with the
-          photograph of the label they came from, so the app can tell you what that size is in every
-          other brand.
-        </p>
+        <p className="text-sm text-ink-300">{t('peopleIntro')}</p>
         {!entitlements.profiles && (
           <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
-            <p className="text-xs leading-relaxed text-ink-300">
-              Saved people profiles and household label photos are included in Footprint Pro.
-              Everything else stays unlocked.
-            </p>
+            <p className="text-xs leading-relaxed text-ink-300">{t('peopleProGate')}</p>
             <button
               type="button"
               className="btn btn-primary mt-2"
               data-testid="upgrade-people"
               onClick={() => (onNavigate ? onNavigate('subscription') : setTier('pro'))}
             >
-              View Pro Plans
+              {t('chartsViewProPlans')}
             </button>
           </div>
         )}
@@ -84,7 +79,7 @@ export function PeoplePage({
           <input
             className="field"
             data-testid="person-name"
-            placeholder="A name"
+            placeholder={t('peopleNamePlaceholder')}
             disabled={!entitlements.profiles}
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -99,16 +94,14 @@ export function PeoplePage({
             disabled={!entitlements.profiles || !name.trim()}
             onClick={add}
           >
-            Add
+            {t('peopleAddBtn')}
           </button>
         </div>
       </Card>
 
       {profiles.length === 0 && (
         <Card>
-          <p className="text-sm text-ink-400">
-            Nobody yet. Add a name above, and measure a foot into it.
-          </p>
+          <p className="text-sm text-ink-400">{t('peopleEmpty')}</p>
         </Card>
       )}
 
@@ -141,25 +134,27 @@ function PersonCard({
   onRemove: (id: string) => void
 }) {
   const { preferences } = usePreferences()
+  const { t } = useI18n()
   const deciding = decidingFoot(profile)
 
   return (
     <Card
       title={profile.name}
       action={
-        <button type="button" className="btn btn-ghost" data-testid={`person-toggle-${profile.id}`} onClick={onToggle}>
-          {open ? 'Close' : 'Open'}
+        <button
+          type="button"
+          className="btn btn-ghost"
+          data-testid={`person-toggle-${profile.id}`}
+          onClick={onToggle}
+        >
+          {open ? t('peopleCloseBtn') : t('peopleOpenBtn')}
         </button>
       }
     >
       <div className="grid gap-x-6 sm:grid-cols-2">
+        <FootFigure label={t('peopleLeftFoot')} foot={profile.left} testId={`left-${profile.id}`} />
         <FootFigure
-          label="The left foot"
-          foot={profile.left}
-          testId={`left-${profile.id}`}
-        />
-        <FootFigure
-          label="The right foot"
+          label={t('peopleRightFoot')}
           foot={profile.right}
           testId={`right-${profile.id}`}
         />
@@ -167,8 +162,9 @@ function PersonCard({
 
       {deciding && (
         <p className="mt-3 text-sm text-ink-300" data-testid={`deciding-${profile.id}`}>
-          The size is worked out from the longer foot, which is{' '}
-          {formatLength(deciding.lengthMm, preferences.lengthUnit).primary}.
+          {t('peopleDecidingFoot', {
+            length: formatLengthLocalized(deciding.lengthMm, preferences.lengthUnit, t).primary,
+          })}
         </p>
       )}
 
@@ -179,13 +175,16 @@ function PersonCard({
               {size.photo && (
                 <img
                   src={size.photo}
-                  alt={`The label for ${size.brand}`}
+                  alt={t('peopleLabelAlt', { brand: size.brand })}
                   className="h-10 w-10 rounded object-cover"
                 />
               )}
               <span className="text-sm text-ink-300">
                 <span className="font-semibold text-ink-100">{size.label}</span>{' '}
-                {SYSTEM_LABELS[size.system]} in {size.brand}
+                {t('peopleSizeInBrand', {
+                  system: SYSTEM_LABELS[size.system],
+                  brand: size.brand,
+                })}
               </span>
             </li>
           ))}
@@ -201,7 +200,7 @@ function PersonCard({
             data-testid={`person-remove-${profile.id}`}
             onClick={() => onRemove(profile.id)}
           >
-            Forget this person
+            {t('peopleForgetPerson')}
           </button>
         </div>
       )}
@@ -220,23 +219,27 @@ function FootFigure({
   testId: string
 }) {
   const { preferences } = usePreferences()
-  const formatted = foot ? formatLength(foot.lengthMm, preferences.lengthUnit) : null
+  const { t, intlLocale } = useI18n()
+  const formatted = foot ? formatLengthLocalized(foot.lengthMm, preferences.lengthUnit, t) : null
   const widthFormatted =
-    foot && foot.widthMm ? formatLength(foot.widthMm, preferences.lengthUnit) : null
+    foot && foot.widthMm ? formatLengthLocalized(foot.widthMm, preferences.lengthUnit, t) : null
   return (
     <div className="border-b border-ink-800 py-2" data-testid={testId}>
       <span className="text-sm text-ink-400">{label}</span>
       {foot && formatted ? (
         <span className="mt-1 block">
           <span className="tnum text-lg font-bold text-ink-100">{formatted.primary}</span>
-          <span className="ml-2 text-xs text-ink-500">
-            {widthFormatted ? `${widthFormatted.primary} wide` : 'width not measured'}
-            {', measured '}
-            {new Date(foot.measuredAt).toLocaleDateString()}
+          <span className="ms-2 text-xs text-ink-500">
+            {widthFormatted
+              ? t('peopleWidthWide', { width: widthFormatted.primary })
+              : t('peopleWidthNotMeasured')}
+            {t('peopleMeasuredDate', {
+              date: new Date(foot.measuredAt).toLocaleDateString(intlLocale),
+            })}
           </span>
         </span>
       ) : (
-        <span className="mt-1 block text-sm text-ink-500">Not measured yet.</span>
+        <span className="mt-1 block text-sm text-ink-500">{t('peopleNotMeasuredYet')}</span>
       )}
     </div>
   )
@@ -255,6 +258,7 @@ function AddSize({
   profile: Profile
   onSave: (profile: Profile) => void
 }) {
+  const { t } = useI18n()
   const [brand, setBrand] = useState('')
   const [system, setSystem] = useState<System>('us')
   const [label, setLabel] = useState('')
@@ -262,7 +266,10 @@ function AddSize({
   const [busy, setBusy] = useState(false)
 
   const chart = useMemo(
-    () => (brand.trim() ? chartForBrand(brand.trim().toLowerCase().replace(/\s+/g, '-'), 'men') : undefined),
+    () =>
+      brand.trim()
+        ? chartForBrand(brand.trim().toLowerCase().replace(/\s+/g, '-'), 'men')
+        : undefined,
     [brand],
   )
 
@@ -283,12 +290,12 @@ function AddSize({
 
   return (
     <div>
-      <span className="label">A size they wear</span>
+      <span className="label">{t('peopleSizeTheyWear')}</span>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
         <input
           className="field"
           data-testid="size-brand"
-          placeholder="The brand"
+          placeholder={t('peopleBrandPlaceholder')}
           value={brand}
           onChange={(event) => setBrand(event.target.value)}
         />
@@ -306,7 +313,7 @@ function AddSize({
         <input
           className="field"
           data-testid="size-label"
-          placeholder="The size"
+          placeholder={t('peopleSizePlaceholder')}
           value={label}
           onChange={(event) => setLabel(event.target.value)}
         />
@@ -314,7 +321,7 @@ function AddSize({
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <label className="btn btn-ghost cursor-pointer" htmlFor="label-photo">
-          {photo ? 'Change the photograph' : 'Photograph the label'}
+          {photo ? t('peoplePhotoChange') : t('peoplePhotoTake')}
         </label>
         <input
           id="label-photo"
@@ -335,9 +342,9 @@ function AddSize({
               })
           }}
         />
-        {busy && <span className="text-xs text-ink-500">Making the photograph smaller...</span>}
+        {busy && <span className="text-xs text-ink-500">{t('peoplePhotoShrinking')}</span>}
         {photo && (
-          <img src={photo} alt="The label" className="h-10 w-10 rounded object-cover" />
+          <img src={photo} alt={t('peoplePhotoAlt')} className="h-10 w-10 rounded object-cover" />
         )}
         <button
           type="button"
@@ -346,13 +353,13 @@ function AddSize({
           disabled={!brand.trim() || !label.trim()}
           onClick={add}
         >
-          Add the size
+          {t('peopleAddSizeBtn')}
         </button>
       </div>
 
       {chart && (
         <p className="mt-2 text-xs text-ink-500">
-          {chart.brand}'s chart is in the app, so this size can be compared with the others.
+          {t('peopleBrandChartHint', { brand: chart.brand })}
         </p>
       )}
     </div>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">足迹尺码</string>
+    <string name="title_activity_main">足迹尺码</string>
+    <string name="shortcut_measure_short">测量</string>
+    <string name="shortcut_measure_long">用相机测量脚长</string>
+    <string name="shortcut_charts_short">尺码表</string>
+    <string name="shortcut_charts_long">浏览品牌尺码表</string>
+    <string name="shortcut_people_short">成员</string>
+    <string name="shortcut_people_long">已保存的家庭尺码</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footprint</string>
+    <string name="title_activity_main">Footprint</string>
+    <string name="shortcut_measure_short">Ölç</string>
+    <string name="shortcut_measure_long">Kamerayla ayak ölç</string>
+    <string name="shortcut_charts_short">Tablolar</string>
+    <string name="shortcut_charts_long">Marka tablolarına göz at</string>
+    <string name="shortcut_people_short">Kişiler</string>
+    <string name="shortcut_people_long">Kayıtlı hane numaraları</string>
+</resources>

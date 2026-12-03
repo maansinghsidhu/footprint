@@ -2,15 +2,14 @@ import { useState } from 'react'
 import { SYSTEM_LABELS, round, type Category, type System } from '@/engine'
 import { useConvert } from '@/state/ConvertContext'
 import { usePreferences } from '@/state/PreferencesContext'
-import { formatLengthRange } from '@/lib/preferences'
+import { useI18n } from '@/i18n'
+import {
+  chartBrandLabel,
+  chartLabel,
+  formatLengthRangeLocalized,
+  translateNote,
+} from '@/i18n/engineDisplay'
 import { Badge, Card, Figure, Segmented } from '@/components/ui'
-
-const CATEGORIES: { value: Category; label: string }[] = [
-  { value: 'men', label: 'Men' },
-  { value: 'women', label: 'Women' },
-  { value: 'kids', label: 'Children' },
-  { value: 'unisex', label: 'Unisex' },
-]
 
 const SIZE_SYSTEMS: System[] = ['us', 'uk', 'eu', 'br', 'jp']
 
@@ -32,7 +31,15 @@ export function ConvertPage() {
     conversion,
   } = useConvert()
   const { preferences } = usePreferences()
+  const { t } = useI18n()
   const unit = preferences.lengthUnit
+
+  const categories: { value: Category; label: string }[] = [
+    { value: 'men', label: t('categoryMen') },
+    { value: 'women', label: t('categoryWomen') },
+    { value: 'kids', label: t('categoryKids') },
+    { value: 'unisex', label: t('categoryUnisex') },
+  ]
 
   // Local draft string keeps trailing decimals while typing (e.g. "27." or "10.").
   const [footDraft, setFootDraft] = useState<{
@@ -42,30 +49,32 @@ export function ConvertPage() {
   } | null>(null)
 
   const formattedInput =
-    footMm === null ? '' : String(round(unit === 'in' ? footMm / 25.4 : footMm / 10, unit === 'in' ? 2 : 1))
+    footMm === null
+      ? ''
+      : String(round(unit === 'in' ? footMm / 25.4 : footMm / 10, unit === 'in' ? 2 : 1))
   const footInputValue =
     footDraft && footDraft.unit === unit && footDraft.mm === footMm ? footDraft.text : formattedInput
 
   const available = charts.filter((one) => one.category === category)
   const lengthSpan = conversion
-    ? formatLengthRange(conversion.minMm, conversion.maxMm, unit)
+    ? formatLengthRangeLocalized(conversion.minMm, conversion.maxMm, unit, t)
     : null
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <div className="space-y-3">
-        <Card title="Who is it for">
+        <Card title={t('convertWhoTitle')}>
           <Segmented
-            label="Sizes for"
+            label={t('convertSizesFor')}
             testId="category"
             value={category}
-            options={CATEGORIES}
+            options={categories}
             onChange={setCategory}
           />
           {available.length > 1 && (
             <div className="mt-3">
               <label className="label" htmlFor="chart">
-                The chart
+                {t('convertTheChart')}
               </label>
               <select
                 id="chart"
@@ -76,7 +85,7 @@ export function ConvertPage() {
               >
                 {available.map((one) => (
                   <option key={one.id} value={one.id}>
-                    {one.label}
+                    {chartLabel(one, t)}
                   </option>
                 ))}
               </select>
@@ -84,14 +93,14 @@ export function ConvertPage() {
           )}
         </Card>
 
-        <Card title="What do you know">
+        <Card title={t('convertWhatKnowTitle')}>
           <Segmented
-            label="I know"
+            label={t('convertIKnow')}
             testId="mode"
             value={mode}
             options={[
-              { value: 'size', label: 'My size' },
-              { value: 'foot', label: 'My foot length' },
+              { value: 'size', label: t('convertModeSize') },
+              { value: 'foot', label: t('convertModeFoot') },
             ]}
             onChange={setMode}
           />
@@ -99,7 +108,7 @@ export function ConvertPage() {
           {mode === 'size' ? (
             <div className="mt-3 space-y-3">
               <div>
-                <span className="label">The size is in</span>
+                <span className="label">{t('convertSizeIsIn')}</span>
                 <div className="flex flex-wrap gap-1.5">
                   {SIZE_SYSTEMS.map((one) => (
                     <button
@@ -121,7 +130,7 @@ export function ConvertPage() {
               </div>
               <div>
                 <label className="label" htmlFor="size">
-                  The size
+                  {t('convertTheSize')}
                 </label>
                 <input
                   id="size"
@@ -129,7 +138,7 @@ export function ConvertPage() {
                   data-testid="size"
                   inputMode="decimal"
                   autoComplete="off"
-                  placeholder="9, 9.5, 42 2/3, 12Y"
+                  placeholder={t('convertSizePlaceholder')}
                   value={sizeLabel}
                   onChange={(event) => setSizeLabel(event.target.value)}
                 />
@@ -138,9 +147,7 @@ export function ConvertPage() {
           ) : (
             <div className="mt-3">
               <label className="label" htmlFor="foot">
-                {unit === 'in'
-                  ? 'The length of the foot, in inches'
-                  : 'The length of the foot, in centimetres'}
+                {unit === 'in' ? t('convertFootLengthIn') : t('convertFootLengthCm')}
               </label>
               <input
                 id="foot"
@@ -162,8 +169,7 @@ export function ConvertPage() {
                 }}
               />
               <p className="mt-2 text-xs text-ink-500">
-                Measure the foot from the heel to the longest toe, with weight on the foot, and add
-                {unit === 'in' ? ' 0.2 in' : ' half a centimetre'} for the sock.
+                {unit === 'in' ? t('convertSockHintIn') : t('convertSockHintCm')}
               </p>
             </div>
           )}
@@ -174,21 +180,23 @@ export function ConvertPage() {
         {conversion ? (
           <>
             <Card
-              title="Your size"
+              title={t('convertYourSizeTitle')}
               action={
                 <Badge tone={conversion.exact ? 'good' : 'warn'}>
-                  {conversion.exact ? chart.brand : 'nearest on this chart'}
+                  {conversion.exact
+                    ? chartBrandLabel(chart.brand, t)
+                    : t('convertNearestBadge')}
                 </Badge>
               }
             >
               <div className="grid gap-x-6 gap-y-0 sm:grid-cols-2" data-testid="result">
-                <Figure label="United States" value={conversion.labels.us ?? '-'} testId="out-us" />
-                <Figure label="United Kingdom" value={conversion.labels.uk ?? '-'} testId="out-uk" />
-                <Figure label="European" value={conversion.labels.eu ?? '-'} testId="out-eu" />
-                <Figure label="Brazil" value={conversion.labels.br ?? '-'} testId="out-br" />
-                <Figure label="Japan" value={conversion.labels.jp ?? '-'} testId="out-jp" />
+                <Figure label={t('systemUs')} value={conversion.labels.us ?? '-'} testId="out-us" />
+                <Figure label={t('systemUk')} value={conversion.labels.uk ?? '-'} testId="out-uk" />
+                <Figure label={t('systemEu')} value={conversion.labels.eu ?? '-'} testId="out-eu" />
+                <Figure label={t('systemBr')} value={conversion.labels.br ?? '-'} testId="out-br" />
+                <Figure label={t('systemJp')} value={conversion.labels.jp ?? '-'} testId="out-jp" />
                 <Figure
-                  label="Length of foot"
+                  label={t('convertLengthOfFoot')}
                   value={lengthSpan?.primary ?? '-'}
                   hint={lengthSpan?.secondary}
                   testId="out-foot"
@@ -197,27 +205,30 @@ export function ConvertPage() {
             </Card>
 
             {conversion.notes.length > 0 && (
-              <Card title="Worth knowing">
+              <Card title={t('convertWorthKnowingTitle')}>
                 <ul className="space-y-2 text-sm text-ink-300" data-testid="notes">
-                  {conversion.notes.map((note) => (
-                    <li key={note} className="flex gap-2">
-                      <span aria-hidden="true" className="text-sole-500">
-                        &middot;
-                      </span>
-                      <span>{note}</span>
-                    </li>
-                  ))}
+                  {conversion.notes.map((note) => {
+                    const translated = translateNote(note, t)
+                    return (
+                      <li key={note} className="flex gap-2">
+                        <span aria-hidden="true" className="text-sole-500">
+                          &middot;
+                        </span>
+                        <span>{translated}</span>
+                      </li>
+                    )
+                  })}
                 </ul>
               </Card>
             )}
 
-            <Card title="Where this comes from">
+            <Card title={t('convertWhereFromTitle')}>
               <p className="text-sm text-ink-300">
                 {chart.kind === 'standard'
-                  ? 'The standard scales: ISO 9235 for Europe, ISO 2816 for Japan, and the Brannock scales for the United States and the United Kingdom.'
+                  ? t('convertSourceStandard')
                   : chart.brand === 'The market table'
-                    ? 'The market table: the conversion table the shops use, published by Zappos. Most brands follow it closely, and the ones with a chart of their own are the ones that differ.'
-                    : `${chart.brand}'s own size chart, read from the brand's own size page.`}
+                    ? t('convertSourceMarket')
+                    : t('convertSourceBrand', { brand: chart.brand })}
               </p>
               {chart.source && chart.source.startsWith('http') && (
                 <a
@@ -230,14 +241,14 @@ export function ConvertPage() {
                   {chart.source}
                 </a>
               )}
-              <p className="mt-2 text-xs text-ink-500">Checked on {chart.verifiedAt}.</p>
+              <p className="mt-2 text-xs text-ink-500">
+                {t('convertCheckedOn', { date: chart.verifiedAt })}
+              </p>
             </Card>
           </>
         ) : (
           <Card>
-            <p className="text-sm text-ink-400">
-              Give a size or a length of foot and the answer appears here.
-            </p>
+            <p className="text-sm text-ink-400">{t('convertEmptyPrompt')}</p>
           </Card>
         )}
       </div>

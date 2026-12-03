@@ -12,6 +12,8 @@ import { shrinkPhoto } from '@/lib/photo'
 import { EVERYDAY_PACK } from '@/lib/entitlements'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
+import { useI18n } from '@/i18n'
+import { categoryLabel, packName } from '@/i18n/engineDisplay'
 import { Badge, Card } from '@/components/ui'
 
 /**
@@ -28,6 +30,7 @@ export function ChartsPage({
 }) {
   const { setChartId, setCategory } = useConvert()
   const { entitlements } = useEntitlements()
+  const { t } = useI18n()
   const [pack, setPack] = useState<PackId>('athletic')
   const [search, setSearch] = useState('')
 
@@ -46,22 +49,16 @@ export function ChartsPage({
   return (
     <div className="space-y-4">
       <Card
-        title="The charts"
+        title={t('chartsTitle')}
         action={
           <Badge tone="accent">
-            {BRANDS.length} brands, {withTheirOwn} with their own chart
+            {t('chartsSummaryBadge', { total: BRANDS.length, own: withTheirOwn })}
           </Badge>
         }
       >
-        <p className="text-sm text-ink-300">
-          A size is not one size. The brands cut their lasts differently, and the same number on
-          two brands can be a centimetre of foot apart.
-        </p>
+        <p className="text-sm text-ink-300">{t('chartsIntro1')}</p>
         <p className="mt-2 text-sm text-ink-300">
-          {withTheirOwn} of the {BRANDS.length} brands have their own chart in the app, read from
-          the brand's own size page, with the address it came from and the day it was read. The rest
-          use the market table, which is the conversion table the shops use and which most brands
-          follow closely. The app says which one it is using, every time.
+          {t('chartsIntro2', { total: BRANDS.length, own: withTheirOwn })}
         </p>
         <div className="mt-3">
           <button
@@ -70,12 +67,12 @@ export function ChartsPage({
             className="btn btn-ghost text-xs"
             data-testid="open-matrix"
           >
-            Compare all brands side by side
+            {t('chartsCompareBtn')}
           </button>
         </div>
       </Card>
 
-      <Card title="The brands">
+      <Card title={t('chartsBrandsTitle')}>
         <div className="flex flex-wrap gap-1.5" data-testid="packs">
           {PACKS.map((one) => (
             <button
@@ -90,14 +87,14 @@ export function ChartsPage({
                   : 'border-ink-700 bg-ink-850 text-ink-400 hover:text-ink-200'
               }`}
             >
-              {one.name}
+              {packName(one.id, t)}
             </button>
           ))}
         </div>
 
         <input
           className="field mt-3"
-          placeholder="Find a brand"
+          placeholder={t('chartsSearchPlaceholder')}
           data-testid="brand-search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -115,15 +112,9 @@ export function ChartsPage({
                     {brand.name}
                   </span>
                   <span className="block truncate text-xs text-ink-500">
-                    {brand.category === 'unisex'
-                      ? 'Unisex'
-                      : brand.category === 'kids'
-                        ? 'Children'
-                        : brand.category === 'men'
-                          ? 'Men'
-                          : 'Women'}
+                    {categoryLabel(brand.category, t)}
                     {' · '}
-                    {own ? 'The brand\'s own chart' : 'The market table'}
+                    {own ? t('chartsBrandOwn') : t('chartsMarketTable')}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
@@ -142,7 +133,7 @@ export function ChartsPage({
                         onNavigate('convert')
                       }}
                     >
-                      {unlocked ? 'Use' : 'Pro'}
+                      {unlocked ? t('chartsUseBtn') : t('chartsProBtn')}
                     </button>
                   )}
                 </span>
@@ -150,28 +141,25 @@ export function ChartsPage({
             )
           })}
           {brands.length === 0 && (
-            <li className="py-3 text-sm text-ink-500">No brand in this pack by that name.</li>
+            <li className="py-3 text-sm text-ink-500">{t('chartsNoBrandMatch')}</li>
           )}
         </ul>
         {!entitlements.brandPacks && (
           <div className="mt-3 rounded-xl border border-ink-700 bg-ink-850 p-3">
-            <p className="text-xs leading-relaxed text-ink-300">
-              On the Free plan, standard scales and the Everyday pack stay unlocked; specialty brand
-              packs are included in Footprint Pro.
-            </p>
+            <p className="text-xs leading-relaxed text-ink-300">{t('chartsFreeGateText')}</p>
             <button
               type="button"
               className="btn btn-primary mt-2"
               data-testid="upgrade-from-charts"
               onClick={() => onNavigate('subscription')}
             >
-              View Pro Plans
+              {t('chartsViewProPlans')}
             </button>
           </div>
         )}
       </Card>
 
-      <Card title="Where the numbers come from">
+      <Card title={t('chartsSourcesTitle')}>
         <ul className="space-y-2 text-sm text-ink-300">
           {CHARTS.filter((one) => one.kind === 'brand')
             .slice(0, 8)
@@ -186,14 +174,13 @@ export function ChartsPage({
                 >
                   {one.source}
                 </a>
-                <span className="text-xs text-ink-500">Read on {one.verifiedAt}</span>
+                <span className="text-xs text-ink-500">
+                  {t('chartsReadOn', { date: one.verifiedAt })}
+                </span>
               </li>
             ))}
         </ul>
-        <p className="mt-3 text-xs text-ink-500">
-          The brand charts were transcribed from the brands' own size pages by the Stride project,
-          which is MIT licensed. The market table is published by Zappos.
-        </p>
+        <p className="mt-3 text-xs text-ink-500">{t('chartsSourcesAttribution')}</p>
       </Card>
 
       <UserCharts onNavigate={onNavigate} />
@@ -215,6 +202,7 @@ function UserCharts({
 }) {
   const { userCharts, addUserChart, removeUserChart, selectChart } = useConvert()
   const { entitlements } = useEntitlements()
+  const { t } = useI18n()
 
   const [brand, setBrand] = useState('')
   const [rows, setRows] = useState('')
@@ -225,17 +213,15 @@ function UserCharts({
 
   if (!entitlements.customCharts) {
     return (
-      <Card title="Add a chart of your own">
-        <p className="text-sm text-ink-300">
-          Adding custom brand charts requires Footprint Pro.
-        </p>
+      <Card title={t('userChartsTitle')}>
+        <p className="text-sm text-ink-300">{t('userChartsProGate')}</p>
         <button
           type="button"
           className="btn btn-primary mt-3"
           data-testid="upgrade-custom-charts"
           onClick={() => onNavigate('subscription')}
         >
-          View Pro Plans
+          {t('chartsViewProPlans')}
         </button>
       </Card>
     )
@@ -244,11 +230,11 @@ function UserCharts({
   const add = () => {
     const parsed = parseUserRows(rows)
     if (!brand.trim()) {
-      setMessage('The chart needs a name for the brand.')
+      setMessage(t('userChartsErrBrand'))
       return
     }
     if (parsed.rows.length === 0) {
-      setMessage('None of those rows could be read. Try "US 9 / EU 42.5 / UK 8".')
+      setMessage(t('userChartsErrRows'))
       return
     }
 
@@ -268,35 +254,36 @@ function UserCharts({
     setPhoto(undefined)
     setMessage(
       parsed.bad.length > 0
-        ? `Added, with ${parsed.bad.length} row${parsed.bad.length > 1 ? 's' : ''} that could not be read.`
-        : 'Added.',
+        ? t('userChartsAddedPartial', {
+            count: parsed.bad.length,
+            rowWord:
+              parsed.bad.length > 1 ? t('userChartsRowPlural') : t('userChartsRowSingular'),
+          })
+        : t('userChartsAdded'),
     )
   }
 
   return (
-    <Card title="Add a chart of your own">
-      <p className="text-sm text-ink-300">
-        Every brand publishes its size chart on its own website. If you know a brand's chart, you
-        can put it in here, and it will be used for that brand from then on.
-      </p>
+    <Card title={t('userChartsTitle')}>
+      <p className="text-sm text-ink-300">{t('userChartsIntro')}</p>
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="chart-brand">
-            The brand
+            {t('userChartsBrandLabel')}
           </label>
           <input
             id="chart-brand"
             className="field"
             data-testid="chart-brand"
-            placeholder="Timberland"
+            placeholder={t('userChartsBrandPlaceholder')}
             value={brand}
             onChange={(event) => setBrand(event.target.value)}
           />
         </div>
         <div>
           <label className="label" htmlFor="chart-category">
-            Who it is for
+            {t('userChartsWhoFor')}
           </label>
           <select
             id="chart-category"
@@ -304,17 +291,17 @@ function UserCharts({
             value={category}
             onChange={(event) => setChartCategory(event.target.value as Category)}
           >
-            <option value="men">Men</option>
-            <option value="women">Women</option>
-            <option value="kids">Children</option>
-            <option value="unisex">Unisex</option>
+            <option value="men">{t('categoryMen')}</option>
+            <option value="women">{t('categoryWomen')}</option>
+            <option value="kids">{t('categoryKids')}</option>
+            <option value="unisex">{t('categoryUnisex')}</option>
           </select>
         </div>
       </div>
 
       <div className="mt-3">
         <label className="label" htmlFor="chart-rows">
-          The sizes, one per line
+          {t('userChartsSizesLabel')}
         </label>
         <textarea
           id="chart-rows"
@@ -324,15 +311,12 @@ function UserCharts({
           value={rows}
           onChange={(event) => setRows(event.target.value)}
         />
-        <p className="mt-1 text-xs text-ink-500">
-          Write the systems the way the brand writes them. A length of foot can be added as
-          &ldquo;27 cm&rdquo;.
-        </p>
+        <p className="mt-1 text-xs text-ink-500">{t('userChartsSizesHint')}</p>
       </div>
 
       <div className="mt-3">
         <label className="label" htmlFor="chart-source">
-          Where it came from
+          {t('userChartsSourceLabel')}
         </label>
         <input
           id="chart-source"
@@ -345,7 +329,7 @@ function UserCharts({
       </div>
 
       <div className="mt-3">
-        <span className="label">A photograph of the label, if you have one</span>
+        <span className="label">{t('userChartsPhotoLabel')}</span>
         <input
           type="file"
           accept="image/*"
@@ -369,13 +353,13 @@ function UserCharts({
             document.querySelector<HTMLInputElement>('[data-testid="chart-photo"]')?.click()
           }
         >
-          {photo ? 'Change the photograph' : 'Add a photograph'}
+          {photo ? t('userChartsPhotoChange') : t('userChartsPhotoAdd')}
         </button>
-        {photo && <span className="ml-2 text-xs text-ink-500">Photograph added.</span>}
+        {photo && <span className="ms-2 text-xs text-ink-500">{t('userChartsPhotoAdded')}</span>}
       </div>
 
       <button type="button" className="btn btn-primary mt-4" data-testid="chart-add" onClick={add}>
-        Add the chart
+        {t('userChartsAddBtn')}
       </button>
       {message && (
         <p className="mt-3 text-sm text-ink-300" data-testid="chart-message">
@@ -392,7 +376,7 @@ function UserCharts({
                   {one.brand}
                 </span>
                 <span className="block truncate text-xs text-ink-500">
-                  {one.source || 'No address given'}
+                  {one.source || t('userChartsNoSource')}
                 </span>
               </span>
               <span className="flex shrink-0 gap-2">
@@ -404,14 +388,14 @@ function UserCharts({
                     onNavigate('convert')
                   }}
                 >
-                  Use
+                  {t('chartsUseBtn')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-ghost"
                   onClick={() => removeUserChart(one.id)}
                 >
-                  Forget
+                  {t('userChartsForgetBtn')}
                 </button>
               </span>
             </li>

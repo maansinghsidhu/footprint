@@ -1,0 +1,15 @@
+Quasi tutti i convertitori trasformano una US 9 in EU 42. Non è una conversione, è un’ipotesi che cambia da marchio a marchio perché la scala europea avanza di mezzo punto mentre quelle americana e britannica di un terzo di pollice.
+
+Footprint converte la taglia nella lunghezza reale del piede e legge quella lunghezza in ogni altra scala, segnalando quando una misura ne copre più di una.
+
+Cosa fa
+• Tutti i sistemi: Stati Uniti (US), Regno Unito (UK), Europa (EU), centimetri, pollici, Brasile (BR) e Giappone (JP / Mondopoint).
+• Per tutti: uomo, donna, bambini e unisex sulle rispettive scale reali.
+• Taglia o lunghezza del piede: inserisci una taglia o i centimetri del piede per ottenere lo stesso risultato.
+• Intervallo completo: mostra la fascia di lunghezza in cm e pollici.
+• Tabelle ufficiali dei marchi: 126 marchi supportati, 38 con tabella ufficiale letta dal sito del marchio con link e data.
+• Confronto tra marchi: un solo piede, la risposta di ogni marchio e le differenze in evidenza.
+• Misurazione con fotocamera offline: metti una carta bancaria accanto al piede su un foglio, scatta e misura con precisione millimetrica, regolando i punti a mano.
+• Profili di famiglia: salva entrambi i piedi, le taglie indossate e le foto delle etichette.
+
+Tutto funziona sul telefono senza account e senza segnale. Nessuna foto del piede lascia mai il dispositivo. Gratis, offline-first, zero pubblicità e zero tracker.

@@ -1,0 +1,9 @@
+Primeiro lançamento.
+• Converta tamanhos para US, UK, EU, BR, JP, centímetros e polegadas.
+• Masculino, feminino, infantil e unissex em suas escalas reais.
+• Converta pelo tamanho ou pelo comprimento do pé.
+• Tabelas próprias das marcas com endereço e data de leitura.
+• Compare um pé entre todas as marcas.
+• Meça o pé por foto usando um cartão bancário como referência.
+• Perfis familiares com foto da etiqueta.
+• Funciona offline; nenhuma foto sai do telefone.

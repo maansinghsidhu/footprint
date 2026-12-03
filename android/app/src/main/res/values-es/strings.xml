@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footprint</string>
+    <string name="title_activity_main">Footprint</string>
+    <string name="shortcut_measure_short">Medir</string>
+    <string name="shortcut_measure_long">Medir el pie con cámara</string>
+    <string name="shortcut_charts_short">Tablas</string>
+    <string name="shortcut_charts_long">Ver tablas de marcas</string>
+    <string name="shortcut_people_short">Personas</string>
+    <string name="shortcut_people_long">Tallas guardadas del hogar</string>
+</resources>

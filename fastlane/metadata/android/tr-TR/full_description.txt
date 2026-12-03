@@ -1,0 +1,15 @@
+Çoğu dönüştürücü US 9’u doğrudan EU 42’ye çevirir. Bu gerçek bir dönüşüm değil tahmindir; Avrupa ölçeği yarımlarla, ABD ve BK ölçekleri inçin üçte biriyle ilerler.
+
+Footprint bir numarayı ayağın gerçek milimetre uzunluğuna çevirir ve diğer tüm ölçeklerde karşılığını okur. Bir numara başka bir sistemde birden fazla numarayı kapsıyorsa bunu açıkça söyler.
+
+Neler yapar
+• Tüm sistemler: ABD (US), Birleşik Krallık (UK), Avrupa (EU), santimetre, inç, Brezilya (BR) ve Japonya (JP / Mondopoint).
+• Herkes için: erkek, kadın, çocuk ve uniseks gerçek ölçeklerde.
+• Numaradan veya ayak uzunluğundan: ikisinden birini yazın, aynı doğru cevabı alın.
+• Aralık gösterimi: numaranın kapsadığı ayak uzunluğu aralığını cm ve inç olarak gösterir.
+• Markaların kendi tabloları: 126 marka kayıtlıdır; 38’inde markanın kendi sayfasından kaynak adresi ve kontrol tarihiyle alınmış resmi tablo bulunur.
+• Markaları yan yana karşılaştırma: tek ayak, her markanın yanıtı ve farklar tek ekranda.
+• Çevrimdışı kamerayla ölçüm: kağıda ayağın yanına banka kartı koyup çekin, yaklaşık 1 mm hassasiyetle ölçün ve topuk/parmak işaretlerini elinizle ayarlayın.
+• Hane profilleri: evdekilerin iki ayağını, giydiği numaraları ve etiket fotoğraflarını saklayın.
+
+Her şey telefonda, hesap ve internet olmadan çalışır. Hiçbir ayak fotoğrafı cihazdan dışarı çıkmaz. Ücretsiz, %100 çevrimdışı öncelikli, sıfır reklam ve sıfır izleyici.

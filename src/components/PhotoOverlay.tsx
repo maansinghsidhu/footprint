@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useI18n } from '@/i18n'
 import { moveQuadCorner } from '@/vision/geometry'
 import type { Point, Quad } from '@/vision/types'
 
@@ -34,6 +35,7 @@ export function PhotoOverlay({
   onQuad: (quad: Quad) => void
 }) {
   const frame = useRef<HTMLDivElement>(null)
+  const { t } = useI18n()
   const [drag, setDrag] = useState<string | null>(null)
 
   // The picture is shown as wide as the screen allows, and the marks are
@@ -101,7 +103,7 @@ export function PhotoOverlay({
       onPointerCancel={stop}
       data-testid="photo-overlay"
     >
-      <img src={dataUrl} alt="The photograph of the foot" className="block w-full" />
+      <img src={dataUrl} alt={t('photoOverlayAlt')} className="block w-full" />
 
       {quad &&
         (
@@ -111,12 +113,10 @@ export function PhotoOverlay({
             ['quad:2', quad.opposite],
             ['quad:3', quad.across],
           ] as [string, Point][]
-        ).map(([name, point]) =>
-          handle(name, point, '#60a5fa', 'Move this corner of the reference'),
-        )}
+        ).map(([name, point]) => handle(name, point, '#60a5fa', t('photoOverlayCornerAria')))}
 
-      {handle('heel', heel, '#f87171', 'Move the heel')}
-      {handle('toe', toe, '#4ade80', 'Move the longest toe')}
+      {handle('heel', heel, '#f87171', t('photoOverlayHeelAria'))}
+      {handle('toe', toe, '#4ade80', t('photoOverlayToeAria'))}
     </div>
   )
 }

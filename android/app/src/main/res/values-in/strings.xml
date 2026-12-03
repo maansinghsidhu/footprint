@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footprint</string>
+    <string name="title_activity_main">Footprint</string>
+    <string name="shortcut_measure_short">Ukur</string>
+    <string name="shortcut_measure_long">Ukur kaki dengan kamera</string>
+    <string name="shortcut_charts_short">Tabel</string>
+    <string name="shortcut_charts_long">Lihat tabel ukuran merek</string>
+    <string name="shortcut_people_short">Orang</string>
+    <string name="shortcut_people_long">Ukuran keluarga tersimpan</string>
+</resources>

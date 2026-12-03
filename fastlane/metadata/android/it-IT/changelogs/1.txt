@@ -1,0 +1,9 @@
+Prima versione.
+• Converti taglie in US, UK, EU, BR, JP, centimetri e pollici.
+• Uomo, donna, bambini e unisex sulle scale corrette.
+• Conversione da taglia o da lunghezza del piede.
+• Tabelle proprie dei marchi con fonte e data di lettura.
+• Confronta uno stesso piede tra tutti i marchi.
+• Misura il piede da foto usando una carta bancaria come scala.
+• Profili di casa con taglie e foto delle etichette.
+• Funziona offline; nessuna foto esce dal telefono.

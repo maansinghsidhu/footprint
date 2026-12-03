@@ -112,11 +112,11 @@ export function Figure({
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink-800 py-2 last:border-0">
       <span className="text-sm text-ink-400">{label}</span>
-      <span className="text-right">
+      <span className="text-end">
         <span className="tnum text-lg font-bold text-ink-100" data-testid={testId}>
           {value}
         </span>
-        {hint && <span className="ml-2 text-xs text-ink-500">{hint}</span>}
+        {hint && <span className="ms-2 text-xs text-ink-500">{hint}</span>}
       </span>
     </div>
   )

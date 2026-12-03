@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Category } from '@/engine'
 import { useAuth } from '@/auth/AuthContext'
 import { useConvert } from '@/state/ConvertContext'
@@ -13,6 +13,13 @@ import {
   importBackupData,
   parseBackupJson,
 } from '@/lib/backup'
+import {
+  displayNameForLocaleTag,
+  SUPPORTED_LOCALES,
+  SYSTEM_DEFAULT_TAG,
+  useI18n,
+} from '@/i18n'
+import { translateErrorMessage } from '@/i18n/engineDisplay'
 import { Badge, Card, Segmented } from '@/components/ui'
 import type { LegalDoc } from '@/components/LegalModal'
 
@@ -66,6 +73,7 @@ export function AccountPage({
     syncsToCloud: chartsSyncActive,
     syncNow: syncChartsNow,
   } = useUserCharts()
+  const { t, intlLocale, selectedTag, setLocaleTag } = useI18n()
 
   const importRef = useRef<HTMLInputElement>(null)
 
@@ -77,6 +85,16 @@ export function AccountPage({
   const [notice, setNotice] = useState<string | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
   const [confirmClearCache, setConfirmClearCache] = useState(false)
+  const [showLanguageDialog, setShowLanguageDialog] = useState(false)
+
+  useEffect(() => {
+    if (!showLanguageDialog) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowLanguageDialog(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showLanguageDialog])
 
   const combinedSyncState =
     profileSyncState === 'error' || chartSyncState === 'error'
@@ -85,22 +103,23 @@ export function AccountPage({
         ? 'syncing'
         : 'idle'
 
+  const currentLanguageLabel = displayNameForLocaleTag(
+    selectedTag,
+    t('settingsLanguageSystemDefault'),
+  )
+
   const handleSyncNow = async () => {
     vibrate()
     setSyncingNow(true)
     setNotice(null)
     if (!profilesSyncActive && !chartsSyncActive) {
       setSyncingNow(false)
-      setNotice('Cloud sync is paused on the Free plan. Upgrade to Footprint Pro to sync across devices.')
+      setNotice(t('noticeCloudSyncFree'))
       return
     }
     const [okProfiles, okCharts] = await Promise.all([syncProfilesNow(), syncChartsNow()])
     setSyncingNow(false)
-    setNotice(
-      okProfiles && okCharts
-        ? 'Cloud sync completed.'
-        : 'Unable to reach cloud sync right now. Local data stays safe on this device.',
-    )
+    setNotice(okProfiles && okCharts ? t('noticeSyncCompleted') : t('noticeSyncFailed'))
   }
 
   const handleLogoutConfirm = async () => {
@@ -109,7 +128,7 @@ export function AccountPage({
     setConfirmLogout(false)
     setDeleteStep(0)
     setReauthPassword('')
-    setNotice('Signed out. Your local measurements, people, and charts remain on this device.')
+    setNotice(t('noticeSignedOut'))
   }
 
   const handleDeleteFinal = async () => {
@@ -120,7 +139,7 @@ export function AccountPage({
     if (result === 'deleted') {
       setDeleteStep(0)
       setReauthPassword('')
-      setNotice('Your account and all synced cloud data have been deleted.')
+      setNotice(t('noticeAccountDeleted'))
     } else if (result === 'requires-recent-login') {
       setDeleteStep('reauth')
     }
@@ -159,7 +178,7 @@ export function AccountPage({
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
-    setNotice('Local backup exported.')
+    setNotice(t('noticeBackupExported'))
   }
 
   const handleImportFile = async (file: File) => {
@@ -173,21 +192,27 @@ export function AccountPage({
       refreshUserCharts()
       refreshPreferences()
       setNotice(
-        `Restored ${result.profilesCount} profile(s) and ${result.chartsCount} custom chart(s).`,
+        t('noticeBackupRestored', {
+          profiles: result.profilesCount,
+          charts: result.chartsCount,
+        }),
       )
     } catch (cause) {
-      setBackupError(cause instanceof Error ? cause.message : 'Unable to import backup.')
+      setBackupError(
+        cause instanceof Error
+          ? translateErrorMessage(cause.message, t)
+          : t('noticeBackupFailed'),
+      )
     }
   }
 
   const handleShare = async () => {
     vibrate()
-    const shareText =
-      'Footprint converts shoe sizes across US, UK, EU, BR & JP using true foot length and compares 126 brands offline.'
+    const shareText = t('noticeShareText')
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         await navigator.share({
-          title: 'Footprint — Shoe Size Converter',
+          title: t('noticeShareTitle'),
           text: shareText,
           url: 'https://footprint-size.web.app',
         })
@@ -195,13 +220,13 @@ export function AccountPage({
       }
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(`${shareText} https://footprint-size.web.app`)
-        setNotice('App link copied to clipboard.')
+        setNotice(t('noticeLinkCopied'))
         return
       }
     } catch {
       /* user cancelled share sheet */
     }
-    setNotice('Share Footprint: https://footprint-size.web.app')
+    setNotice(t('noticeShareFallback'))
   }
 
   const hasPasswordProvider = user?.providerIds.includes('password') ?? false
@@ -223,32 +248,28 @@ export function AccountPage({
         {/* 1. Account & Cloud Sync */}
         {flavor === 'foss' ? (
           <Card
-            title="Account & Storage"
-            action={<Badge tone="good">100% Offline</Badge>}
+            title={t('settingsAccountStorageTitle')}
+            action={<Badge tone="good">{t('settingsFossBadge')}</Badge>}
           >
-            <p className="text-sm text-ink-300">
-              This FOSS edition runs completely offline with zero cloud accounts, zero Firebase, and
-              zero telemetry. Use Export / Import Backup below to move saved people and custom
-              charts between devices.
-            </p>
+            <p className="text-sm text-ink-300">{t('settingsFossDesc')}</p>
           </Card>
         ) : loading ? (
-          <Card title="Account & Cloud Sync">
-            <p className="text-sm text-ink-400">Checking account status...</p>
+          <Card title={t('settingsAccountSyncTitle')}>
+            <p className="text-sm text-ink-400">{t('settingsCheckingAccount')}</p>
           </Card>
         ) : user ? (
           <Card
-            title="Account & Cloud Sync"
+            title={t('settingsAccountSyncTitle')}
             action={
               <Badge
                 tone={combinedSyncState === 'error' ? 'warn' : 'good'}
                 testId="sync-badge"
               >
                 {combinedSyncState === 'syncing'
-                  ? 'Syncing'
+                  ? t('settingsSyncBadgeSyncing')
                   : combinedSyncState === 'error'
-                    ? 'Offline'
-                    : 'Synced'}
+                    ? t('settingsSyncBadgeOffline')
+                    : t('settingsSyncBadgeSynced')}
               </Badge>
             }
           >
@@ -261,7 +282,7 @@ export function AccountPage({
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold text-ink-100">
-                  {user.displayName || 'Footprint Member'}
+                  {user.displayName || t('settingsDefaultMember')}
                 </p>
                 {user.email && <p className="truncate text-xs text-ink-500">{user.email}</p>}
               </div>
@@ -269,10 +290,12 @@ export function AccountPage({
 
             <p className="mt-3 text-xs text-ink-400" data-testid="sync-state">
               {combinedSyncState === 'error'
-                ? 'Cloud sync is paused offline. All changes are safely saved on this device.'
+                ? t('settingsSyncPausedMsg')
                 : lastSyncedAt
-                  ? `Last synced at ${new Date(lastSyncedAt).toLocaleTimeString()}.`
-                  : 'Saved on this device and synced to your private Footprint cloud store.'}
+                  ? t('settingsLastSyncedAt', {
+                      time: new Date(lastSyncedAt).toLocaleTimeString(intlLocale),
+                    })
+                  : t('settingsSyncActiveMsg')}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -283,7 +306,7 @@ export function AccountPage({
                 disabled={syncingNow}
                 onClick={() => void handleSyncNow()}
               >
-                {syncingNow ? 'Syncing...' : 'Sync Now'}
+                {syncingNow ? t('settingsSyncingBtn') : t('settingsSyncNowBtn')}
               </button>
               <button
                 type="button"
@@ -291,7 +314,7 @@ export function AccountPage({
                 data-testid="sign-out"
                 onClick={() => setConfirmLogout(true)}
               >
-                Log Out
+                {t('settingsLogOutBtn')}
               </button>
             </div>
 
@@ -301,8 +324,7 @@ export function AccountPage({
                 data-testid="logout-confirm-dialog"
               >
                 <p className="text-xs leading-relaxed text-ink-200">
-                  Log out of this account? Your local measurements, household people, and custom
-                  charts stay safe on this device. Cloud sync will pause until you sign back in.
+                  {t('settingsLogoutConfirmText')}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -311,14 +333,14 @@ export function AccountPage({
                     data-testid="sign-out-confirm"
                     onClick={() => void handleLogoutConfirm()}
                   >
-                    Yes, log out
+                    {t('settingsLogoutConfirmYes')}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost flex-1"
                     onClick={() => setConfirmLogout(false)}
                   >
-                    Cancel
+                    {t('settingsCancelBtn')}
                   </button>
                 </div>
               </div>
@@ -335,18 +357,17 @@ export function AccountPage({
                     setDeleteStep(1)
                   }}
                 >
-                  Delete Account
+                  {t('settingsDeleteAccountBtn')}
                 </button>
               )}
 
               {deleteStep === 1 && (
                 <div className="space-y-2 rounded-xl border border-alert-600/40 bg-alert-600/10 p-3">
                   <p className="text-xs font-semibold text-alert-400">
-                    Step 1 of 2: Permanent cloud deletion
+                    {t('settingsDeleteStep1Title')}
                   </p>
                   <p className="text-xs leading-relaxed text-ink-200">
-                    Deleting your account permanently removes your cloud login, synced people
-                    profiles, and synced custom charts. On-device local data stays intact.
+                    {t('settingsDeleteStep1Body')}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -355,14 +376,14 @@ export function AccountPage({
                       data-testid="delete-account-step2"
                       onClick={() => setDeleteStep(2)}
                     >
-                      Continue
+                      {t('settingsContinueBtn')}
                     </button>
                     <button
                       type="button"
                       className="btn btn-ghost flex-1"
                       onClick={() => setDeleteStep(0)}
                     >
-                      Cancel
+                      {t('settingsCancelBtn')}
                     </button>
                   </div>
                 </div>
@@ -371,11 +392,9 @@ export function AccountPage({
               {deleteStep === 2 && (
                 <div className="space-y-2 rounded-xl border border-alert-600/50 bg-alert-600/15 p-3">
                   <p className="text-xs font-semibold text-alert-400">
-                    Step 2 of 2: Final confirmation
+                    {t('settingsDeleteStep2Title')}
                   </p>
-                  <p className="text-xs text-ink-200">
-                    This cannot be undone. Permanently delete your Footprint cloud account now?
-                  </p>
+                  <p className="text-xs text-ink-200">{t('settingsDeleteStep2Body')}</p>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -384,7 +403,7 @@ export function AccountPage({
                       disabled={deleting}
                       onClick={() => void handleDeleteFinal()}
                     >
-                      {deleting ? 'Deleting...' : 'Delete permanently'}
+                      {deleting ? t('settingsDeletingBtn') : t('settingsDeletePermanentlyBtn')}
                     </button>
                     <button
                       type="button"
@@ -392,7 +411,7 @@ export function AccountPage({
                       disabled={deleting}
                       onClick={() => setDeleteStep(0)}
                     >
-                      Keep account
+                      {t('settingsKeepAccountBtn')}
                     </button>
                   </div>
                 </div>
@@ -403,20 +422,15 @@ export function AccountPage({
                   className="space-y-2.5 rounded-xl border border-sole-500/40 bg-ink-850 p-3"
                   data-testid="reauth-panel"
                 >
-                  <p className="text-xs font-semibold text-ink-100">
-                    Verify your sign-in before deleting
-                  </p>
-                  <p className="text-xs text-ink-300">
-                    No cloud data has been deleted yet. Confirm your identity to finish deleting
-                    your account:
-                  </p>
+                  <p className="text-xs font-semibold text-ink-100">{t('settingsReauthTitle')}</p>
+                  <p className="text-xs text-ink-300">{t('settingsReauthBody')}</p>
                   {(hasPasswordProvider || !hasGoogleProvider) && (
                     <div className="space-y-2">
                       <input
                         type="password"
                         className="field"
                         data-testid="reauth-password"
-                        placeholder="Enter your password"
+                        placeholder={t('settingsReauthPasswordPlaceholder')}
                         value={reauthPassword}
                         onChange={(e) => setReauthPassword(e.target.value)}
                       />
@@ -427,7 +441,7 @@ export function AccountPage({
                         disabled={deleting || !reauthPassword}
                         onClick={() => void handleReauthPasswordAndDelete()}
                       >
-                        {deleting ? 'Verifying...' : 'Verify password & delete'}
+                        {deleting ? t('settingsVerifyingBtn') : t('settingsReauthPasswordBtn')}
                       </button>
                     </div>
                   )}
@@ -439,7 +453,7 @@ export function AccountPage({
                       disabled={deleting}
                       onClick={() => void handleReauthGoogleAndDelete()}
                     >
-                      Verify with Google &amp; delete
+                      {t('settingsReauthGoogleBtn')}
                     </button>
                   )}
                   <button
@@ -452,7 +466,7 @@ export function AccountPage({
                       setDeleteStep(0)
                     }}
                   >
-                    Cancel
+                    {t('settingsCancelBtn')}
                   </button>
                 </div>
               )}
@@ -460,19 +474,16 @@ export function AccountPage({
 
             {error && (
               <p className="mt-3 text-sm text-alert-400" data-testid="auth-error">
-                {error}
+                {translateErrorMessage(error, t)}
               </p>
             )}
           </Card>
         ) : (
           <Card
-            title="Account & Cloud Sync"
-            action={<Badge tone="neutral">Offline Guest</Badge>}
+            title={t('settingsAccountSyncTitle')}
+            action={<Badge tone="neutral">{t('settingsOfflineGuestBadge')}</Badge>}
           >
-            <p className="text-sm text-ink-300">
-              Everything works without an account. Sign in optionally to back up household foot
-              profiles, label photos, and custom brand charts across devices.
-            </p>
+            <p className="text-sm text-ink-300">{t('settingsGuestDesc')}</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
@@ -480,14 +491,14 @@ export function AccountPage({
                 data-testid="open-auth"
                 onClick={() => onNavigate('auth')}
               >
-                Sign In / Create Account
+                {t('settingsSignInOpenBtn')}
               </button>
               <button
                 type="button"
                 className="btn btn-ghost flex-1"
                 onClick={() => onNavigate('people')}
               >
-                Saved People
+                {t('settingsSavedPeopleBtn')}
               </button>
             </div>
           </Card>
@@ -495,17 +506,15 @@ export function AccountPage({
 
         {/* 2. Subscription & Plan Management */}
         <Card
-          title="Subscription & Plan"
+          title={t('settingsSubscriptionTitle')}
           action={
             <Badge tone={tier === 'pro' ? 'good' : 'warn'}>
-              {tier === 'pro' ? 'Footprint Pro' : 'Footprint Free'}
+              {tier === 'pro' ? t('settingsPlanProName') : t('settingsPlanFreeName')}
             </Badge>
           }
         >
           <p className="text-sm text-ink-300">
-            {tier === 'pro'
-              ? 'You have access to all 6 brand packs (126 brands), the cross-brand comparison matrix, custom brand charts, and household people profiles.'
-              : 'Standard conversions, the Everyday brand pack, and camera foot measuring are unlocked. Upgrade to Pro for all 126 brands and household profiles.'}
+            {tier === 'pro' ? t('settingsPlanProDesc') : t('settingsPlanFreeDesc')}
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <button
@@ -514,23 +523,23 @@ export function AccountPage({
               data-testid="open-subscription"
               onClick={() => onNavigate('subscription')}
             >
-              Manage Plan &amp; Compare
+              {t('settingsManagePlanBtn')}
             </button>
           </div>
         </Card>
       </div>
 
       {/* 3. App Preferences */}
-      <Card title="App Preferences">
+      <Card title={t('settingsPreferencesTitle')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Segmented
-            label="Theme"
+            label={t('settingsThemeLabel')}
             testId="pref-theme"
             value={preferences.theme}
             options={[
-              { value: 'system', label: 'System' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: t('settingsThemeSystem') },
+              { value: 'light', label: t('settingsThemeLight') },
+              { value: 'dark', label: t('settingsThemeDark') },
             ]}
             onChange={(next) => {
               vibrate()
@@ -539,12 +548,12 @@ export function AccountPage({
           />
 
           <Segmented
-            label="Foot length unit"
+            label={t('settingsLengthUnitLabel')}
             testId="pref-unit"
             value={preferences.lengthUnit}
             options={[
-              { value: 'cm', label: 'Centimetres (cm)' },
-              { value: 'in', label: 'Inches (in)' },
+              { value: 'cm', label: t('settingsUnitCmOption') },
+              { value: 'in', label: t('settingsUnitInOption') },
             ]}
             onChange={(next) => {
               vibrate()
@@ -553,8 +562,29 @@ export function AccountPage({
           />
 
           <div>
+            <span className="label">{t('settingsLanguageLabel')}</span>
+            <button
+              type="button"
+              data-testid="language-selector"
+              onClick={() => {
+                vibrate()
+                setShowLanguageDialog(true)
+              }}
+              className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-ink-700 bg-ink-850 px-3 py-2 text-start transition-colors hover:border-ink-600"
+            >
+              <span className="truncate text-sm font-medium text-ink-100">
+                {currentLanguageLabel}
+              </span>
+              <span className="shrink-0 text-xs font-semibold text-sole-400">
+                {selectedTag || t('settingsLanguageAutoTag')}
+              </span>
+            </button>
+            <p className="mt-1 text-xs text-ink-500">{t('settingsLanguageHint')}</p>
+          </div>
+
+          <div>
             <label className="label" htmlFor="pref-category">
-              Default fit category
+              {t('settingsDefaultCategoryLabel')}
             </label>
             <select
               id="pref-category"
@@ -563,14 +593,14 @@ export function AccountPage({
               value={preferences.defaultCategory}
               onChange={(e) => setDefaultCategory(e.target.value as Category)}
             >
-              <option value="men">Men</option>
-              <option value="women">Women</option>
-              <option value="kids">Children</option>
-              <option value="unisex">Unisex</option>
+              <option value="men">{t('categoryMen')}</option>
+              <option value="women">{t('categoryWomen')}</option>
+              <option value="kids">{t('categoryKids')}</option>
+              <option value="unisex">{t('categoryUnisex')}</option>
             </select>
           </div>
 
-          <div className="flex items-end">
+          <div className="flex items-end sm:col-span-2">
             <button
               type="button"
               role="switch"
@@ -579,9 +609,9 @@ export function AccountPage({
               onClick={() => setHaptics(!preferences.haptics)}
               className="btn btn-ghost w-full justify-between"
             >
-              <span>Haptic feedback</span>
+              <span>{t('settingsHapticsLabel')}</span>
               <Badge tone={preferences.haptics ? 'good' : 'neutral'}>
-                {preferences.haptics ? 'On' : 'Off'}
+                {preferences.haptics ? t('settingsHapticsOn') : t('settingsHapticsOff')}
               </Badge>
             </button>
           </div>
@@ -590,11 +620,8 @@ export function AccountPage({
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* 4. Data & Privacy */}
-        <Card title="Data & Privacy">
-          <p className="text-sm text-ink-300">
-            Export an offline JSON backup of your saved people, custom brand charts, and measurement
-            history, or restore from a previous backup.
-          </p>
+        <Card title={t('settingsDataPrivacyTitle')}>
+          <p className="text-sm text-ink-300">{t('settingsDataPrivacyDesc')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -602,7 +629,7 @@ export function AccountPage({
               data-testid="export-backup"
               onClick={handleExportBackup}
             >
-              Export Backup
+              {t('settingsExportBackupBtn')}
             </button>
             <button
               type="button"
@@ -610,7 +637,7 @@ export function AccountPage({
               data-testid="import-backup"
               onClick={() => importRef.current?.click()}
             >
-              Import Backup
+              {t('settingsImportBackupBtn')}
             </button>
             <input
               ref={importRef}
@@ -640,7 +667,7 @@ export function AccountPage({
                 data-testid="clear-cache"
                 onClick={() => setConfirmClearCache(true)}
               >
-                Clear Measurement History
+                {t('settingsClearHistoryBtn')}
               </button>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -651,17 +678,17 @@ export function AccountPage({
                   onClick={() => {
                     clearLocalMeasurementCache()
                     setConfirmClearCache(false)
-                    setNotice('Local measurement history cleared.')
+                    setNotice(t('noticeHistoryCleared'))
                   }}
                 >
-                  Confirm clear
+                  {t('settingsConfirmClearBtn')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-ghost flex-1"
                   onClick={() => setConfirmClearCache(false)}
                 >
-                  Cancel
+                  {t('settingsCancelBtn')}
                 </button>
               </div>
             )}
@@ -674,7 +701,7 @@ export function AccountPage({
               onClick={() => onOpenLegal('privacy')}
               className="inline-flex min-h-[44px] items-center font-semibold text-sole-400 hover:underline"
             >
-              Privacy Policy
+              {t('settingsPrivacyPolicyLink')}
             </button>
             <span className="self-center text-ink-600" aria-hidden="true">
               &middot;
@@ -685,17 +712,14 @@ export function AccountPage({
               onClick={() => onOpenLegal('terms')}
               className="inline-flex min-h-[44px] items-center font-semibold text-sole-400 hover:underline"
             >
-              Terms of Service
+              {t('settingsTermsLink')}
             </button>
           </div>
         </Card>
 
         {/* 5. About & Growth */}
-        <Card title="About & Growth" action={<Badge tone="neutral">v1.0.0</Badge>}>
-          <p className="text-sm text-ink-300">
-            Footprint converts sizes by true millimetre foot length across published ISO &amp;
-            Brannock standards and 126 brand charts.
-          </p>
+        <Card title={t('settingsAboutTitle')} action={<Badge tone="neutral">v1.0.0</Badge>}>
+          <p className="text-sm text-ink-300">{t('settingsAboutDesc')}</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <a
               href={rateUrl}
@@ -704,7 +728,7 @@ export function AccountPage({
               className="btn btn-ghost"
               data-testid="rate-app"
             >
-              {flavor === 'play' ? 'Rate on Google Play' : 'View on GitHub'}
+              {flavor === 'play' ? t('settingsRatePlay') : t('settingsViewGithub')}
             </a>
             <button
               type="button"
@@ -712,14 +736,14 @@ export function AccountPage({
               data-testid="share-app"
               onClick={() => void handleShare()}
             >
-              Share Footprint
+              {t('settingsShareBtn')}
             </button>
             <a
               href={`mailto:${supportEmail}?subject=Footprint%20Feedback`}
               className="btn btn-ghost"
               data-testid="send-feedback"
             >
-              Send Feedback
+              {t('settingsSendFeedbackBtn')}
             </a>
             <button
               type="button"
@@ -727,31 +751,26 @@ export function AccountPage({
               data-testid="open-licenses"
               onClick={() => onOpenLegal('licenses')}
             >
-              Open-Source Licenses
+              {t('settingsLicensesBtn')}
             </button>
           </div>
         </Card>
       </div>
 
       {/* Discreet collapsible Developer / Preview section for QA tier switching */}
-      <details
-        className="card p-4"
-        data-testid="developer-preview-section"
-      >
+      <details className="card p-4" data-testid="developer-preview-section">
         <summary className="flex min-h-[44px] cursor-pointer select-none items-center py-2 text-xs font-semibold uppercase tracking-wider text-ink-500 hover:text-ink-300">
-          Developer &amp; Plan Preview
+          {t('settingsDevPreviewTitle')}
         </summary>
         <div className="mt-3 space-y-3">
-          <p className="text-xs text-ink-400">
-            Test Free and Pro feature gates directly on this device before Play Billing is enabled.
-          </p>
+          <p className="text-xs text-ink-400">{t('settingsDevPreviewDesc')}</p>
           <Segmented
-            label="Active preview tier"
+            label={t('settingsActiveTierLabel')}
             testId="tier-preview"
             value={tier}
             options={[
-              { value: 'pro', label: 'Pro' },
-              { value: 'free', label: 'Free' },
+              { value: 'pro', label: t('settingsTierPro') },
+              { value: 'free', label: t('settingsTierFree') },
             ]}
             onChange={(next) => {
               vibrate()
@@ -760,6 +779,84 @@ export function AccountPage({
           />
         </div>
       </details>
+
+      {/* Language Picker Modal */}
+      {showLanguageDialog && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="language-dialog-title"
+          data-testid="language-dialog"
+          onClick={() => setShowLanguageDialog(false)}
+        >
+          <div
+            className="card max-h-[85vh] w-full max-w-md overflow-y-auto p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-ink-800 pb-3">
+              <h2 id="language-dialog-title" className="font-serif text-lg font-bold text-ink-100">
+                {t('settingsLanguageLabel')}
+              </h2>
+              <button
+                type="button"
+                className="btn btn-ghost px-3 py-1.5 text-xs"
+                onClick={() => setShowLanguageDialog(false)}
+              >
+                {t('legalCloseBtn')}
+              </button>
+            </div>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                data-testid="language-option-system"
+                onClick={() => {
+                  vibrate()
+                  setLocaleTag(SYSTEM_DEFAULT_TAG)
+                  setShowLanguageDialog(false)
+                }}
+                className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
+                  selectedTag === SYSTEM_DEFAULT_TAG
+                    ? 'border-sole-500 bg-sole-500/12 text-ink-100'
+                    : 'border-ink-800 bg-ink-850 text-ink-200 hover:border-ink-700'
+                }`}
+              >
+                <span className="text-sm font-semibold">{t('settingsLanguageSystemDefault')}</span>
+                {selectedTag === SYSTEM_DEFAULT_TAG && (
+                  <Badge tone="good">{t('settingsLanguageAutoTag')}</Badge>
+                )}
+              </button>
+
+              {SUPPORTED_LOCALES.map((loc) => {
+                const active = selectedTag === loc.tag
+                return (
+                  <button
+                    key={loc.tag}
+                    type="button"
+                    data-testid={`language-option-${loc.tag}`}
+                    onClick={() => {
+                      vibrate()
+                      setLocaleTag(loc.tag)
+                      setShowLanguageDialog(false)
+                    }}
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-start transition-colors ${
+                      active
+                        ? 'border-sole-500 bg-sole-500/12 text-ink-100'
+                        : 'border-ink-800 bg-ink-850 text-ink-200 hover:border-ink-700'
+                    }`}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{loc.nativeName}</span>
+                      <span className="block text-[11px] text-ink-400">{loc.englishName}</span>
+                    </span>
+                    <span className="text-xs font-mono text-ink-400">{loc.tag}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

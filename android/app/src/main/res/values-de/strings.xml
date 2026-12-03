@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Footprint</string>
+    <string name="title_activity_main">Footprint</string>
+    <string name="shortcut_measure_short">Messen</string>
+    <string name="shortcut_measure_long">Fuß per Kamera messen</string>
+    <string name="shortcut_charts_short">Tabellen</string>
+    <string name="shortcut_charts_long">Markentabellen ansehen</string>
+    <string name="shortcut_people_short">Personen</string>
+    <string name="shortcut_people_long">Gespeicherte Haushaltsgrößen</string>
+</resources>

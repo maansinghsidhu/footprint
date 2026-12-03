@@ -1,0 +1,15 @@
+Die meisten Umrechner machen aus einer US 9 einfach eine EU 42. Das ist keine Umrechnung, sondern eine Schätzung, die je nach Marke und Land abweicht: Europa zählt in halben Pariser Stichen, US und UK in Drittelzoll.
+
+Footprint rechnet jede Größe in die echte Fußlänge in Millimetern um und liest diese Länge in allen anderen Skalen ab. Deckt eine Größe mehrere Zielgrößen ab, zeigt die App das ehrlich an.
+
+Funktionen
+• Alle Systeme: USA (US), Großbritannien (UK), Europa (EU), Zentimeter, Zoll, Brasilien (BR) und Japan (JP / Mondopoint).
+• Alle Gruppen: Herren, Damen, Kinder und Unisex nach echten Skalen.
+• Größe oder Fußlänge: Eingabe in beide Richtungen mit identischem Ergebnis.
+• Der exakte Bereich: Zeigt die abgedeckte Fußlänge in cm und Zoll.
+• Eigene Markentabellen: 126 bekannte Marken, davon 38 mit offizieller Tabelle direkt von der Herstellerseite samt URL und Prüfdatum.
+• Markenvergleich: Ein Fuß, alle Antworten und alle Abweichungen auf einen Blick.
+• Kameramessung offline: Bankkarte neben den Fuß auf ein Blatt Papier legen, fotografieren und auf ca. 1 mm genau messen – mit verschiebbaren Markern für Ferse und Zeh.
+• Haushaltsprofile: Beide Füße, getragene Größen und Etikettenfotos speichern.
+
+Alles läuft lokal ohne Konto und ohne Netz. Kein Fußfoto verlässt das Gerät. Kostenlos, 100 % offline-first, ohne Werbung und ohne Tracker.

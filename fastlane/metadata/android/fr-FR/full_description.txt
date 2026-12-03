@@ -1,0 +1,15 @@
+La plupart des convertisseurs transforment un US 9 en EU 42. Ce n’est pas une conversion, c’est une approximation qui varie selon les marques et les pays, car l’échelle européenne avance par demi-points tandis que les échelles US et UK avancent par tiers de pouce.
+
+Footprint convertit chaque pointure en longueur réelle du pied, puis lit cette longueur dans tous les autres systèmes. Lorsqu’une taille recouvre plusieurs pointures ailleurs, l’app l’indique clairement.
+
+Fonctionnalités
+• Tous les systèmes : États-Unis (US), Royaume-Uni (UK), Europe (EU), centimètres, pouces, Brésil (BR) et Japon (JP / Mondopoint).
+• Pour tous : homme, femme, enfant et unisexe sur leurs échelles respectives.
+• Pointure ou longueur du pied : saisissez l’un ou l’autre et obtenez exactement le même résultat.
+• L’intervalle réel : affiche la plage de longueur de pied en cm et en pouces.
+• Tableaux officiels des marques : 126 marques connues, dont 38 avec le tableau officiel relevé sur le site de la marque (avec source et date).
+• Comparateur multi-marques : un seul pied, la réponse de chaque marque et les écarts mis en évidence.
+• Mesure par caméra hors ligne : posez une carte bancaire à côté du pied sur une feuille de papier, photographiez et mesurez au millimètre près, avec repères ajustables au doigt.
+• Profils du foyer : enregistrez les deux pieds, les pointures portées et les photos d’étiquettes.
+
+Tout s’exécute localement sans compte ni connexion. Aucune photo de pied ne quitte votre téléphone. Gratuit, 100 % offline-first, sans pub ni traceur.
