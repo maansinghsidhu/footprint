@@ -46,6 +46,7 @@ while IFS= read -r -d '' png; do
   cp -f "$png" "maestro-artifacts/buttons/${clean}"
 done < <(find maestro-artifacts/maestro-out maestro-artifacts/debug "$HOME/.maestro" -type f -name 'buttons_*.png' -print0 2>/dev/null || true)
 echo "Collected $(find maestro-artifacts/buttons -type f -name '*.png' | wc -l) button screenshots."
+rm -rf maestro-artifacts/maestro-out maestro-artifacts/debug
 
 echo "=== Starting 13-Language Emulator Screenshot Sweep ==="
 for LOCALE in "${LOCALES[@]}"; do

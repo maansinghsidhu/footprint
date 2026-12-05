@@ -11,10 +11,6 @@ appId: app.footprint.size
     timeout: 5000
 - assertVisible: "100% Offline"
 - takeScreenshot: buttons_31_settings_top_foss
-- scrollUntilVisible:
-    element:
-      text: "Manage Plan & Compare"
-    direction: DOWN
 - tapOn: "Manage Plan & Compare"
 - extendedWaitUntil:
     visible: "Choose a plan"
@@ -30,127 +26,144 @@ appId: app.footprint.size
     start: 50%, 70%
     end: 50%, 35%
 - tapOn: "Pro Unlocked"
-- scrollUntilVisible:
-    element:
-      text: ".*Footprint Pro tools are unlocked.*"
-    direction: UP
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
 - assertVisible: ".*Footprint Pro tools are unlocked.*"
 - takeScreenshot: buttons_33_subscription_plan_unlock
-- scrollUntilVisible:
-    element:
-      text: "Restore Purchases"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - tapOn: "Restore Purchases"
-- scrollUntilVisible:
-    element:
-      text: ".*Entitlements refreshed.*"
-    direction: UP
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
 - assertVisible: ".*Entitlements refreshed.*"
 - takeScreenshot: buttons_34_subscription_restore
-- scrollUntilVisible:
-    element:
-      text: "Free vs Pro comparison"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - assertVisible: "Free vs Pro comparison"
 - takeScreenshot: buttons_35_subscription_compare_table
-- scrollUntilVisible:
-    element:
-      text: ".*Back to Settings.*"
-    direction: UP
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
 - tapOn: ".*Back to Settings.*"
-- scrollUntilVisible:
-    element:
-      text: "App Preferences"
-    direction: DOWN
+- extendedWaitUntil:
+    visible: "App Preferences"
+    timeout: 5000
 - assertVisible: "App Preferences"
 - takeScreenshot: buttons_36_settings_preferences
-- scrollUntilVisible:
-    element:
-      text: "Dark"
-    direction: DOWN
 - tapOn: "Dark"
 - takeScreenshot: buttons_37_settings_theme_dark
 - tapOn: "Light"
 - takeScreenshot: buttons_38_settings_theme_light
-- scrollUntilVisible:
-    element:
-      text: ".*Inches.*"
-    direction: DOWN
 - tapOn: ".*Inches.*"
 - tapOn: ".*Centimetres.*"
 - takeScreenshot: buttons_39_settings_unit_cm
-- scrollUntilVisible:
-    element:
-      text: ".*Haptic feedback.*"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
 - tapOn: ".*Haptic feedback.*"
 - assertVisible: ".*Haptic feedback.*Off.*"
 - tapOn: ".*Haptic feedback.*"
 - assertVisible: ".*Haptic feedback.*On.*"
 - takeScreenshot: buttons_40_settings_haptics
-- scrollUntilVisible:
-    element:
-      text: "Export Backup"
-    direction: DOWN
 - tapOn: "Export Backup"
-- scrollUntilVisible:
-    element:
-      text: "Local backup exported."
-    direction: UP
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
 - assertVisible: "Local backup exported."
 - takeScreenshot: buttons_41_settings_export_backup
-- scrollUntilVisible:
-    element:
-      text: "Clear Measurement History"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - tapOn: "Clear Measurement History"
 - tapOn: "Confirm clear"
-- scrollUntilVisible:
-    element:
-      text: "Local measurement history cleared."
-    direction: UP
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
+- swipe:
+    start: 50%, 30%
+    end: 50%, 75%
 - assertVisible: "Local measurement history cleared."
 - takeScreenshot: buttons_42_settings_clear_history
-- scrollUntilVisible:
-    element:
-      text: "Privacy Policy"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
     visible: ".*Foot photographs never leave your phone.*"
     timeout: 5000
 - takeScreenshot: buttons_43_legal_privacy_modal
 - tapOn: "Close"
-- scrollUntilVisible:
-    element:
-      text: "Terms of Service"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - tapOn: "Terms of Service"
 - extendedWaitUntil:
     visible: ".*ISO 9235.*"
     timeout: 5000
 - takeScreenshot: buttons_44_legal_terms_modal
 - tapOn: "Close"
-- scrollUntilVisible:
-    element:
-      text: "Open-Source Licenses"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - tapOn: "Open-Source Licenses"
 - extendedWaitUntil:
     visible: ".*Stride project.*"
     timeout: 5000
 - takeScreenshot: buttons_45_legal_licenses_modal
 - tapOn: "Close"
-- scrollUntilVisible:
-    element:
-      text: "(?i).*Developer & Plan Preview.*"
-    direction: DOWN
-- scroll
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
 - tapOn: "(?i).*Developer & Plan Preview.*"
-- scrollUntilVisible:
-    element:
-      text: "Free"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
 - tapOn: "Free"
 - assertVisible: "Free Plan"
 - takeScreenshot: buttons_46_settings_free_preview
@@ -158,10 +171,12 @@ appId: app.footprint.size
 - assertVisible: "View Pro Plans"
 - takeScreenshot: buttons_47_people_free_gate
 - tapOn: "Charts"
-- scrollUntilVisible:
-    element:
-      text: "View Pro Plans"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - assertVisible: "View Pro Plans"
 - takeScreenshot: buttons_48_charts_free_gate
 - tapOn: "Free Plan"
@@ -178,10 +193,9 @@ appId: app.footprint.size
 - assertNotVisible: "Free Plan"
 - takeScreenshot: buttons_49_header_free_badge_upgrade
 - tapOn: "Settings"
-- scrollUntilVisible:
-    element:
-      text: ".*System Default.*"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
 - tapOn: ".*System Default.*"
 - extendedWaitUntil:
     visible: "العربية"
