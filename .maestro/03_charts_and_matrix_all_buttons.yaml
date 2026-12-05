@@ -10,14 +10,14 @@ appId: app.footprint.size
     visible: "The charts"
     timeout: 5000
 - assertVisible: "The charts"
-- takeScreenshot: maestro-artifacts/buttons/18_charts_intro
+- takeScreenshot: buttons_18_charts_intro
 - tapOn: "Compare all brands side by side"
 - extendedWaitUntil:
     visible: "Your size in every brand"
     timeout: 5000
 - assertVisible: "Your size in every brand"
 - assertVisible: "What each brand says"
-- takeScreenshot: maestro-artifacts/buttons/19_matrix_initial
+- takeScreenshot: buttons_19_matrix_initial
 - tapOn:
     enabled: true
     below: "(?i).*length of the foot.*"
@@ -25,7 +25,7 @@ appId: app.footprint.size
 - inputText: "28"
 - hideKeyboard
 - assertVisible: "Nike"
-- takeScreenshot: maestro-artifacts/buttons/20_matrix_foot_28cm
+- takeScreenshot: buttons_20_matrix_foot_28cm
 - tapOn: "Charts"
 - scrollUntilVisible:
     element:
@@ -42,7 +42,7 @@ appId: app.footprint.size
 - assertVisible: "Salomon"
 - tapOn: "Athletic"
 - assertVisible: "Nike"
-- takeScreenshot: maestro-artifacts/buttons/21_charts_pack_filter
+- takeScreenshot: buttons_21_charts_pack_filter
 - tapOn: "Find a brand"
 - inputText: "Nike"
 - hideKeyboard
@@ -53,16 +53,22 @@ appId: app.footprint.size
 - extendedWaitUntil:
     visible: "Your size"
     timeout: 5000
-- assertVisible: ".*nike.com.*"
-- takeScreenshot: maestro-artifacts/buttons/22_charts_use_nike_in_convert
+- assertVisible: ".*nike\\.com.*"
+- takeScreenshot: buttons_22_charts_use_nike_in_convert
 - tapOn: "Charts"
 - scrollUntilVisible:
     element:
       text: "Add a chart of your own"
     direction: DOWN
-- scroll
-- tapOn: "Timberland"
+- scrollUntilVisible:
+    element:
+      text: "(?i).*sizes, one per line.*"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "^The brand$"
 - inputText: "Test Boots"
+- hideKeyboard
 - tapOn:
     enabled: true
     below: "(?i).*sizes, one per line.*"
@@ -77,7 +83,7 @@ appId: app.footprint.size
     visible: "Added."
     timeout: 5000
 - assertVisible: "Test Boots"
-- takeScreenshot: maestro-artifacts/buttons/23_charts_custom_added
+- takeScreenshot: buttons_23_charts_custom_added
 - scrollUntilVisible:
     element:
       text: "Test Boots"
@@ -89,7 +95,7 @@ appId: app.footprint.size
     visible: "Your size"
     timeout: 5000
 - assertVisible: "Test Boots"
-- takeScreenshot: maestro-artifacts/buttons/24_charts_custom_used
+- takeScreenshot: buttons_24_charts_custom_used
 - tapOn: "Charts"
 - scrollUntilVisible:
     element:
@@ -97,4 +103,4 @@ appId: app.footprint.size
     direction: DOWN
 - tapOn: "Forget"
 - assertNotVisible: "Test Boots"
-- takeScreenshot: maestro-artifacts/buttons/25_charts_custom_forgotten
+- takeScreenshot: buttons_25_charts_custom_forgotten

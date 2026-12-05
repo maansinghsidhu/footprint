@@ -94,6 +94,7 @@ export function ChartsPage({
 
         <input
           className="field mt-3"
+          aria-label={t('chartsSearchPlaceholder')}
           placeholder={t('chartsSearchPlaceholder')}
           data-testid="brand-search"
           value={search}

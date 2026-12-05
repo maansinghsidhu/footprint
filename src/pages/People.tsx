@@ -79,6 +79,7 @@ export function PeoplePage({
           <input
             className="field"
             data-testid="person-name"
+            aria-label={t('peopleNamePlaceholder')}
             placeholder={t('peopleNamePlaceholder')}
             disabled={!entitlements.profiles}
             value={name}
@@ -295,6 +296,7 @@ function AddSize({
         <input
           className="field"
           data-testid="size-brand"
+          aria-label={t('peopleBrandPlaceholder')}
           placeholder={t('peopleBrandPlaceholder')}
           value={brand}
           onChange={(event) => setBrand(event.target.value)}
@@ -313,6 +315,7 @@ function AddSize({
         <input
           className="field"
           data-testid="size-label"
+          aria-label={t('peopleSizePlaceholder')}
           placeholder={t('peopleSizePlaceholder')}
           value={label}
           onChange={(event) => setLabel(event.target.value)}

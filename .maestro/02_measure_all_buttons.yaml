@@ -10,14 +10,14 @@ appId: app.footprint.size
     visible: ".*Set the foot up.*"
     timeout: 5000
 - assertVisible: ".*Set the foot up.*"
-- takeScreenshot: maestro-artifacts/buttons/13_measure_initial
+- takeScreenshot: buttons_13_measure_initial
 - scrollUntilVisible:
     element:
       text: "Right"
     direction: DOWN
 - tapOn: "Right"
 - tapOn: "Left"
-- takeScreenshot: maestro-artifacts/buttons/14_measure_which_foot
+- takeScreenshot: buttons_14_measure_which_foot
 - scrollUntilVisible:
     element:
       text: "Print the calibration sheet"
@@ -27,13 +27,18 @@ appId: app.footprint.size
     visible: "Calibration sheet PDF generated."
     timeout: 10000
 - assertVisible: "Calibration sheet PDF generated."
-- takeScreenshot: maestro-artifacts/buttons/15_measure_print_sheet
+- takeScreenshot: buttons_15_measure_print_sheet
 - scrollUntilVisible:
     element:
       text: "By hand instead"
     direction: DOWN
-- scroll
-- tapOn: "27.0"
+- scrollUntilVisible:
+    element:
+      text: "Use"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "(?i).*length of the foot.*"
 - inputText: "27"
 - hideKeyboard
 - tapOn: "Use"
@@ -41,11 +46,11 @@ appId: app.footprint.size
     visible: "Your size"
     timeout: 5000
 - assertVisible: "42.5"
-- takeScreenshot: maestro-artifacts/buttons/16_measure_byhand_to_convert
+- takeScreenshot: buttons_16_measure_byhand_to_convert
 - tapOn: "Measure"
 - scrollUntilVisible:
     element:
       text: "How accurate is this"
     direction: DOWN
 - assertVisible: "How accurate is this"
-- takeScreenshot: maestro-artifacts/buttons/17_measure_accuracy_card
+- takeScreenshot: buttons_17_measure_accuracy_card

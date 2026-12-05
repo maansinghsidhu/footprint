@@ -112,11 +112,21 @@ export default function App() {
       else backListener = handle
     })
 
-    void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+    const handleOpenUrl = (url: string) => {
       const target = url.replace(/^app\.footprint\.size:\/\//, '').replace(/^\/+/, '')
-      if (target === 'measure' || target === 'charts' || target === 'people') {
+      if (target === 'measure' || target === 'charts' || target === 'people' || target === 'account') {
         navStateRef.current.navigate(target)
       }
+    }
+
+    void CapacitorApp.getLaunchUrl()
+      .then((res) => {
+        if (!cancelled && res?.url) handleOpenUrl(res.url)
+      })
+      .catch(() => {})
+
+    void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      handleOpenUrl(url)
     }).then((handle) => {
       if (cancelled) handle.remove()
       else urlListener = handle

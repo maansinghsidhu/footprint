@@ -7,57 +7,59 @@ appId: app.footprint.size
     timeout: 15000
 - assertVisible: "Footprint"
 - assertVisible: "Your size"
-- takeScreenshot: maestro-artifacts/buttons/01_convert_initial
+- takeScreenshot: buttons_01_convert_initial
 - tapOn: "Women"
 - assertVisible: "United States"
-- takeScreenshot: maestro-artifacts/buttons/02_convert_category_women
+- takeScreenshot: buttons_02_convert_category_women
 - tapOn: "Children"
-- assertVisible: "Standard - children (Brannock)"
-- takeScreenshot: maestro-artifacts/buttons/03_convert_category_kids
-- tapOn: "Standard - children (Brannock)"
-- tapOn: "Standard - children (retail sizes, 1Y to 13Y)"
-- assertVisible: "Standard - children (retail sizes, 1Y to 13Y)"
-- takeScreenshot: maestro-artifacts/buttons/04_convert_kids_chart_select
+- assertVisible: ".*Brannock.*"
+- takeScreenshot: buttons_03_convert_category_kids
+- tapOn: ".*Brannock.*"
+- tapOn: ".*1Y to 13Y.*"
+- assertVisible: ".*1Y to 13Y.*"
+- takeScreenshot: buttons_04_convert_kids_chart_select
 - tapOn: "Unisex"
 - assertVisible: "United States"
-- takeScreenshot: maestro-artifacts/buttons/05_convert_category_unisex
+- takeScreenshot: buttons_05_convert_category_unisex
 - tapOn: "Men"
 - assertVisible: "United States"
-- takeScreenshot: maestro-artifacts/buttons/06_convert_category_men
+- takeScreenshot: buttons_06_convert_category_men
 - tapOn: "EU"
 - assertVisible: "The size"
-- takeScreenshot: maestro-artifacts/buttons/07_convert_system_eu
+- takeScreenshot: buttons_07_convert_system_eu
 - tapOn: "UK"
 - tapOn: "BR"
 - tapOn: "JP"
 - tapOn: "US"
 - assertVisible: "United States"
-- takeScreenshot: maestro-artifacts/buttons/08_convert_system_us
+- takeScreenshot: buttons_08_convert_system_us
 - tapOn: "My foot length"
 - extendedWaitUntil:
-    visible: "27.0"
+    visible: "(?i).*length of the foot.*"
     timeout: 5000
-- tapOn: "27.0"
+- tapOn:
+    enabled: true
+    below: "(?i).*length of the foot.*"
 - inputText: "27"
 - hideKeyboard
 - assertVisible: "42.5"
-- takeScreenshot: maestro-artifacts/buttons/09_convert_mode_foot_27cm
+- takeScreenshot: buttons_09_convert_mode_foot_27cm
 - tapOn: "My size"
 - tapOn: "?"
 - extendedWaitUntil:
     visible: "What the sizes mean"
     timeout: 5000
 - assertVisible: "What the sizes mean"
-- takeScreenshot: maestro-artifacts/buttons/10_help_screen
+- takeScreenshot: buttons_10_help_screen
 - scrollUntilVisible:
     element:
       text: "What this app does not do"
     direction: DOWN
 - assertVisible: "What this app does not do"
-- takeScreenshot: maestro-artifacts/buttons/11_help_bottom
+- takeScreenshot: buttons_11_help_bottom
 - tapOn: "Footprint"
 - extendedWaitUntil:
     visible: "Your size"
     timeout: 5000
 - assertVisible: "Your size"
-- takeScreenshot: maestro-artifacts/buttons/12_header_home_return
+- takeScreenshot: buttons_12_header_home_return

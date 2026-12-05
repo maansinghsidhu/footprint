@@ -37,10 +37,12 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-# Fallback: if Maestro saved screenshots into CWD instead of maestro-artifacts/buttons
-for png in *.png; do
-  [ -e "$png" ] && mv "$png" maestro-artifacts/buttons/ || true
-done
+# Collect button screenshots wherever Maestro wrote them (CWD, .maestro/, or debug/)
+while IFS= read -r -d '' png; do
+  base=$(basename "$png")
+  clean="${base#buttons_}"
+  mv "$png" "maestro-artifacts/buttons/${clean}"
+done < <(find . .maestro maestro-artifacts/debug -maxdepth 3 -type f -name 'buttons_*.png' -print0 2>/dev/null || true)
 
 echo "=== Starting 13-Language Emulator Screenshot Sweep ==="
 for LOCALE in "${LOCALES[@]}"; do
@@ -54,8 +56,9 @@ for LOCALE in "${LOCALES[@]}"; do
   sleep 5
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_01_home.png"
 
+  adb shell am force-stop "$APP_ID" || true
   adb shell am start -W -a android.intent.action.VIEW -d "${APP_ID}://charts" "${APP_ID}/.MainActivity"
-  sleep 3
+  sleep 5
   adb exec-out screencap -p > "maestro-artifacts/i18n/${LOCALE}_02_charts.png"
 
   adb logcat -d > "maestro-artifacts/i18n/${LOCALE}_logcat.txt" || true
@@ -78,13 +81,12 @@ if grep -E "FATAL EXCEPTION|AndroidRuntime.*${APP_ID}" maestro-artifacts/logcat.
 fi
 
 echo "=== Generating Contact Sheets ==="
+if ! python3 -c "import PIL" 2>/dev/null; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+fi
 python3 - <<'PY'
-import glob, math, os, subprocess, sys
-try:
-    from PIL import Image, ImageDraw
-except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pillow"])
-    from PIL import Image, ImageDraw
+import glob, math, os
+from PIL import Image, ImageDraw
 
 def make_sheet(pattern, out_path, cols=5, thumb_w=320):
     files = sorted(glob.glob(pattern))
