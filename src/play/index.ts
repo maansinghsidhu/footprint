@@ -80,7 +80,7 @@ export const flavorBackend: FlavorBackend = {
   firebaseTenantId: FIREBASE_TENANT_ID,
   firestoreDatabaseId: FIRESTORE_DATABASE_ID,
   isFirebaseConfigured: Boolean(isFirebaseConfigured && auth && db),
-  supportEmail: 'support@maani-apps.firebaseapp.com',
+  supportEmail: 'maanindersinghsidhu@gmail.com',
   rateUrl: 'https://play.google.com/store/apps/details?id=app.footprint.size',
 
   subscribeAuth(onChange) {
