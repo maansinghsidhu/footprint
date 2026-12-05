@@ -82,6 +82,7 @@ export const ar: Messages = {
   measurePrintSheet: 'طباعة ورقة المعايرة',
   measurePrintSheetHint:
     'تحتوي الورقة على شبكة وأربع علامات سوداء. تقيس الكاميرا عبر العلامات، وتُستخدم الشبكة للقياس اليدوي.',
+  measurePrintSheetDone: 'تم إنشاء ملف PDF لورقة المعايرة.',
   measureStep2Title: '2. التقط الصورة',
   measureReadingPicture: 'جارٍ قراءة الصورة...',
   measureTakeAnother: 'التقاط صورة أخرى',
@@ -494,6 +495,9 @@ export const ar: Messages = {
   chartLabelMarketUnisex: 'جدول السوق - للجنسين',
   chartBrandStandard: 'قياسي',
   chartBrandMarket: 'جدول السوق',
+  chartSuffixBabiesToddlers: 'للرضّع والأطفال الصغار',
+  chartSuffixLittleChildren: 'للأطفال الصغار',
+  chartSuffixYouth: 'للناشئين',
   standardSourceFull:
     'ISO 9235 (الأوروبي)، ISO 2816 (موندوبوينت الياباني)، مقاييس برانوك (الولايات المتحدة والمملكة المتحدة)',
 

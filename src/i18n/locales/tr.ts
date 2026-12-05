@@ -82,6 +82,7 @@ export const tr: Messages = {
   measurePrintSheet: 'Kalibrasyon kağıdı yazdır',
   measurePrintSheetHint:
     'Kağıtta bir ızgara ve dört siyah işaret vardır. Kamera işaretlerden ölçer, ızgara elle ölçüm içindir.',
+  measurePrintSheetDone: 'Kalibrasyon kağıdı PDF oluşturuldu.',
   measureStep2Title: '2. Fotoğraf çekin',
   measureReadingPicture: 'Fotoğraf okunuyor...',
   measureTakeAnother: 'Başka fotoğraf çek',
@@ -498,6 +499,9 @@ export const tr: Messages = {
   chartLabelMarketUnisex: 'Piyasa tablosu - uniseks',
   chartBrandStandard: 'Standart',
   chartBrandMarket: 'Piyasa tablosu',
+  chartSuffixBabiesToddlers: 'bebek ve küçük çocuk',
+  chartSuffixLittleChildren: 'küçük çocuk',
+  chartSuffixYouth: 'genç',
   standardSourceFull:
     'ISO 9235 (Avrupa), ISO 2816 (Japon Mondopoint), Brannock ölçekleri (ABD ve Birleşik Krallık)',
 

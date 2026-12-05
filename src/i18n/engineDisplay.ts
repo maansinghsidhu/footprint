@@ -47,9 +47,29 @@ const CHART_LABEL_KEYS: Record<string, MessageKey> = {
   'The market table - unisex': 'chartLabelMarketUnisex',
 }
 
+const CHART_SUFFIX_KEYS: Record<string, MessageKey> = {
+  men: 'categoryMen',
+  women: 'categoryWomen',
+  children: 'categoryKids',
+  unisex: 'categoryUnisex',
+  'babies and toddlers': 'chartSuffixBabiesToddlers',
+  'little children': 'chartSuffixLittleChildren',
+  youth: 'chartSuffixYouth',
+}
+
 export function chartLabel(chart: Pick<SizeChart, 'label'>, t: Translator): string {
   const key = CHART_LABEL_KEYS[chart.label]
-  return key ? t(key) : chart.label
+  if (key) return t(key)
+  const sep = chart.label.lastIndexOf(' - ')
+  if (sep > 0) {
+    const brandPart = chart.label.slice(0, sep)
+    const suffixPart = chart.label.slice(sep + 3).toLowerCase()
+    const suffixKey = CHART_SUFFIX_KEYS[suffixPart]
+    if (suffixKey) {
+      return `${brandPart} - ${t(suffixKey)}`
+    }
+  }
+  return chart.label
 }
 
 export function chartBrandLabel(brand: string, t: Translator): string {

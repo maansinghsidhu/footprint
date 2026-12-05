@@ -273,7 +273,7 @@ export default function App() {
                   onClick={() => go(tab.route)}
                   aria-current={active ? 'page' : undefined}
                   data-testid={`nav-mobile-${tab.route}`}
-                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-semibold transition-colors ${
+                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     active ? 'text-sole-400' : 'text-ink-400'
                   }`}
                 >

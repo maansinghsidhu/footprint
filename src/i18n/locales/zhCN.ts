@@ -79,6 +79,7 @@ export const zhCN: Messages = {
   measurePrintSheet: '打印校准网格纸',
   measurePrintSheetHint:
     '校准纸带有网格与四角黑标。拍照时相机依据黑标定标，网格可用于手工直接读数。',
+  measurePrintSheetDone: '校准网格纸 PDF 已生成。',
   measureStep2Title: '2. 拍摄照片',
   measureReadingPicture: '正在分析照片...',
   measureTakeAnother: '重拍一张',
@@ -466,6 +467,9 @@ export const zhCN: Messages = {
   chartLabelMarketUnisex: '市场通用表 - 中性',
   chartBrandStandard: '标准',
   chartBrandMarket: '市场通用表',
+  chartSuffixBabiesToddlers: '婴童',
+  chartSuffixLittleChildren: '幼童',
+  chartSuffixYouth: '大童',
   standardSourceFull: 'ISO 9235（欧洲）、ISO 2816（日本 Mondopoint）、Brannock 尺码标准（美国和英国）',
 
   noteNoSizeWithNearest: '此表无 {system} {label}，最接近的是 {nearest}。',

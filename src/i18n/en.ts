@@ -85,6 +85,7 @@ export const en = {
   measurePrintSheet: 'Print the calibration sheet',
   measurePrintSheetHint:
     'The sheet has a grid and four black marks. The marks are what the camera measures against, and the grid is for measuring by hand.',
+  measurePrintSheetDone: 'Calibration sheet PDF generated.',
   measureStep2Title: '2. Take the picture',
   measureReadingPicture: 'Reading the picture...',
   measureTakeAnother: 'Take another picture',
@@ -518,6 +519,9 @@ export const en = {
   chartLabelMarketUnisex: 'The market table - unisex',
   chartBrandStandard: 'Standard',
   chartBrandMarket: 'The market table',
+  chartSuffixBabiesToddlers: 'babies and toddlers',
+  chartSuffixLittleChildren: 'little children',
+  chartSuffixYouth: 'youth',
   standardSourceFull:
     'ISO 9235 (European), ISO 2816 (Japanese Mondopoint), Brannock scales (United States and United Kingdom)',
 

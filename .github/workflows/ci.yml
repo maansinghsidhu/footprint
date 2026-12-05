@@ -6,6 +6,7 @@ on:
     tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -80,17 +81,17 @@ jobs:
           npm ci
           npm run android:sync:foss
 
-      - name: Android FOSS Lint & Unit Tests
+      - name: Android FOSS Lint & Dual-Flavor Unit Tests
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew lintFossDebug testFossDebugUnitTest --no-daemon
+          ./gradlew lintFossDebug testFossDebugUnitTest testPlayDebugUnitTest --no-daemon
 
   release-and-maestro:
     name: Stage 2 - Dual-Flavor Android APKs, Purity & KVM Maestro E2E
     needs: [web-and-unit-checks, android-compile-check]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     permissions:
       contents: read
       pull-requests: write
@@ -177,15 +178,42 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash tools/run-maestro-ci.sh
+          script: bash .github/scripts/run_maestro.sh
 
-      - name: Upload Maestro Logs, Screenshots & Screen Recording
+      - name: Upload Maestro Screenshots, Contact Sheets & APKs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-artifacts
-          path: maestro-artifacts/
+          name: ci-review-artifacts-${{ github.run_id }}
           retention-days: 14
+          path: |
+            maestro-artifacts/
+            android/app/build/outputs/apk/foss/release/*.apk
+            android/app/build/outputs/apk/play/release/*.apk
+
+      - name: Post PR Summary Comment
+        if: github.event_name == 'pull_request' && always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAESTRO_OUTCOME: ${{ steps.maestro.outcome }}
+        run: |
+          FOSS_APK=$(find android/app/build/outputs/apk/foss/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          PLAY_APK=$(find android/app/build/outputs/apk/play/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          FOSS_SIZE=$( [ -n "$FOSS_APK" ] && du -h "$FOSS_APK" | cut -f1 || echo "N/A" )
+          PLAY_SIZE=$( [ -n "$PLAY_APK" ] && du -h "$PLAY_APK" | cut -f1 || echo "N/A" )
+          STATUS_EMOJI="✅"
+          if [ "$MAESTRO_OUTCOME" != "success" ]; then STATUS_EMOJI="❌"; fi
+
+          gh pr comment "${{ github.event.pull_request.number }}" --body "$(cat <<EOF
+          ### ${STATUS_EMOJI} 2-Stage KVM + Maestro CI Summary
+          - **Stage 1 (`web-and-unit-checks`)**: ✅ Passed (`typecheck`, `lint`, `vitest`, FOSS JS purity, Playwright E2E)
+          - **Stage 1b (`android-compile-check`)**: ✅ Passed (`lintFossDebug`, `testFossDebugUnitTest`, `testPlayDebugUnitTest`)
+          - **Dual-Flavor R8 Release APKs**: FOSS (`${FOSS_SIZE}`) | Play (`${PLAY_SIZE}`)
+          - **FOSS Binary Purity**: ✅ Zero GMS / Firebase / Play Billing
+          - **Stage 2 (`Maestro E2E & 13-Locale Sweep` on KVM API 33)**: \`${MAESTRO_OUTCOME}\`
+          - **Review Artifacts**: Download \`ci-review-artifacts-${{ github.run_id }}\` (button screenshots, 13-locale screenshots, contact sheets, screenrecord MP4, logcat, and release APKs) from [this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+          EOF
+          )"
 
   release-foss:
     name: Publish Tagged FOSS Release

@@ -29,4 +29,13 @@ public class LocalizationTest {
         assertEquals("ar", AppLocaleManager.normalizeSupportedTag("ar-SA"));
         assertEquals("", AppLocaleManager.normalizeSupportedTag("xx-UNKNOWN"));
     }
+
+    @Test
+    public void displayNameForTagReturnsNativeNamesAndFallback() {
+        assertEquals("System Default", AppLocaleManager.displayNameForTag("", "System Default"));
+        assertEquals("العربية", AppLocaleManager.displayNameForTag("ar", "System Default"));
+        assertEquals("Português (Brasil)", AppLocaleManager.displayNameForTag("pt-BR", "System Default"));
+        assertEquals("简体中文", AppLocaleManager.displayNameForTag("zh-CN", "System Default"));
+        assertEquals("Bahasa Indonesia", AppLocaleManager.displayNameForTag("in", "System Default"));
+    }
 }

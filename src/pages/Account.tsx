@@ -177,7 +177,7 @@ export function AccountPage({
     document.body.appendChild(link)
     link.click()
     link.remove()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
     setNotice(t('noticeBackupExported'))
   }
 

@@ -19,6 +19,7 @@ vi.mock('@/lib/photo', () => ({
 import { AuthProvider } from '@/auth/AuthContext'
 import { ConvertProvider } from '@/state/ConvertContext'
 import { EntitlementProvider } from '@/state/EntitlementContext'
+import { PreferencesProvider } from '@/state/PreferencesContext'
 import { MeasurePage } from './Measure'
 
 function dispatchPointer(
@@ -58,15 +59,19 @@ describe('MeasurePage fallback quad initialization', () => {
     act(() => {
       root.render(
         createElement(
-          EntitlementProvider,
+          PreferencesProvider,
           null,
           createElement(
-            AuthProvider,
+            EntitlementProvider,
             null,
             createElement(
-              ConvertProvider,
+              AuthProvider,
               null,
-              createElement(MeasurePage, { onNavigate: vi.fn() }),
+              createElement(
+                ConvertProvider,
+                null,
+                createElement(MeasurePage, { onNavigate: vi.fn() }),
+              ),
             ),
           ),
         ),

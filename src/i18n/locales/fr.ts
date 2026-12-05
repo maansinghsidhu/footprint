@@ -83,6 +83,7 @@ export const fr: Messages = {
   measurePrintSheet: 'Imprimer la feuille de calibration',
   measurePrintSheetHint:
     'La feuille comporte une grille et quatre repères noirs. Les repères guident la caméra et la grille sert à mesurer à la main.',
+  measurePrintSheetDone: 'PDF de la feuille de calibration généré.',
   measureStep2Title: '2. Prendre la photo',
   measureReadingPicture: 'Analyse de la photo...',
   measureTakeAnother: 'Prendre une autre photo',
@@ -501,6 +502,9 @@ export const fr: Messages = {
   chartLabelMarketUnisex: 'Tableau du marché - unisexe',
   chartBrandStandard: 'Standard',
   chartBrandMarket: 'Tableau du marché',
+  chartSuffixBabiesToddlers: 'bébés et tout-petits',
+  chartSuffixLittleChildren: 'jeunes enfants',
+  chartSuffixYouth: 'junior',
   standardSourceFull:
     'ISO 9235 (Europe), ISO 2816 (Mondopoint Japon), échelles Brannock (États-Unis et Royaume-Uni)',
 

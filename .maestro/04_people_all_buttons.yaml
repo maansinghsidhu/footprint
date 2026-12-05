@@ -1,0 +1,45 @@
+appId: app.footprint.size
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Footprint"
+    timeout: 15000
+- tapOn: "People"
+- extendedWaitUntil:
+    visible: "The people"
+    timeout: 5000
+- assertVisible: "The people"
+- takeScreenshot: maestro-artifacts/buttons/26_people_empty
+- tapOn: "A name"
+- inputText: "Marnie"
+- hideKeyboard
+- tapOn: "Add"
+- extendedWaitUntil:
+    visible: "Marnie"
+    timeout: 5000
+- assertVisible: "A size they wear"
+- takeScreenshot: maestro-artifacts/buttons/27_people_added_marnie
+- tapOn: "The brand"
+- inputText: "Nike"
+- tapOn: "The size"
+- inputText: "9.5"
+- hideKeyboard
+- tapOn: "Add the size"
+- extendedWaitUntil:
+    visible: ".*Nike.*"
+    timeout: 5000
+- assertVisible: "9.5"
+- takeScreenshot: maestro-artifacts/buttons/28_people_size_added
+- tapOn: "Close"
+- assertVisible: "Open"
+- tapOn: "Open"
+- assertVisible: "Forget this person"
+- takeScreenshot: maestro-artifacts/buttons/29_people_toggle_open
+- scrollUntilVisible:
+    element:
+      text: "Forget this person"
+    direction: DOWN
+- tapOn: "Forget this person"
+- assertNotVisible: "Marnie"
+- takeScreenshot: maestro-artifacts/buttons/30_people_forgotten

@@ -82,6 +82,7 @@ export const ja: Messages = {
   measurePrintSheet: 'キャリブレーションシートを印刷',
   measurePrintSheetHint:
     'シートには方眼と4隅の黒いマーカーがあります。カメラはマーカーを基準にし、方眼は手計測に使えます。',
+  measurePrintSheetDone: 'キャリブレーション用PDFを作成しました。',
   measureStep2Title: '2. 写真を撮る',
   measureReadingPicture: '画像を解析中...',
   measureTakeAnother: '別の写真を撮る',
@@ -498,6 +499,9 @@ export const ja: Messages = {
   chartLabelMarketUnisex: '市場標準表 - ユニセックス',
   chartBrandStandard: '標準',
   chartBrandMarket: '市場標準表',
+  chartSuffixBabiesToddlers: 'ベビー・トドラー',
+  chartSuffixLittleChildren: 'リトルキッズ',
+  chartSuffixYouth: 'ユース',
   standardSourceFull:
     'ISO 9235（欧州）、ISO 2816（日本モンドポイント）、ブラノック規格（米国・英国）',
 

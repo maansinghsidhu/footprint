@@ -83,6 +83,7 @@ export const it: Messages = {
   measurePrintSheet: 'Stampa il foglio di calibrazione',
   measurePrintSheetHint:
     'Il foglio ha una griglia e quattro segni neri per la fotocamera; la griglia serve anche per misurare a mano.',
+  measurePrintSheetDone: 'PDF del foglio di calibrazione generato.',
   measureStep2Title: '2. Scatta la foto',
   measureReadingPicture: 'Analisi della foto...',
   measureTakeAnother: 'Scatta un’altra foto',
@@ -324,7 +325,7 @@ export const it: Messages = {
   settingsImportBackupBtn: 'Importa backup',
   settingsClearHistoryBtn: 'Cancella cronologia misure',
   settingsConfirmClearBtn: 'Conferma',
-  settingsPrivacyPolicyLink: 'Privacy Policy',
+  settingsPrivacyPolicyLink: 'Informativa sulla privacy',
   settingsTermsLink: 'Termini di servizio',
   settingsAboutTitle: 'Informazioni',
   settingsAboutDesc:
@@ -498,6 +499,9 @@ export const it: Messages = {
   chartLabelMarketUnisex: 'Tabella di mercato - unisex',
   chartBrandStandard: 'Standard',
   chartBrandMarket: 'Tabella di mercato',
+  chartSuffixBabiesToddlers: 'neonati e primi passi',
+  chartSuffixLittleChildren: 'bambini piccoli',
+  chartSuffixYouth: 'ragazzi',
   standardSourceFull:
     'ISO 9235 (Europa), ISO 2816 (Mondopoint Giappone), scale Brannock (Stati Uniti e Regno Unito)',
 
