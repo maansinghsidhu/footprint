@@ -11,7 +11,9 @@ appId: app.footprint.size
     timeout: 5000
 - assertVisible: "The people"
 - takeScreenshot: buttons_26_people_empty
-- tapOn: "A name"
+- tapOn:
+    enabled: true
+    leftOf: "Add"
 - inputText: "Marnie"
 - hideKeyboard
 - tapOn: "Add"
@@ -20,9 +22,18 @@ appId: app.footprint.size
     timeout: 5000
 - assertVisible: "A size they wear"
 - takeScreenshot: buttons_27_people_added_marnie
-- tapOn: "The brand"
+- scrollUntilVisible:
+    element:
+      text: "Photograph the label"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "A size they wear"
 - inputText: "Nike"
-- tapOn: "The size"
+- hideKeyboard
+- tapOn:
+    enabled: true
+    above: "Photograph the label"
 - inputText: "9.5"
 - hideKeyboard
 - tapOn: "Add the size"

@@ -22,11 +22,11 @@ appId: app.footprint.size
 - takeScreenshot: buttons_32_subscription_top
 - scrollUntilVisible:
     element:
-      text: "Monthly"
+      text: ".*Monthly.*"
     direction: DOWN
-- tapOn: "Monthly"
-- tapOn: "Lifetime"
-- tapOn: "Annual"
+- tapOn: ".*Monthly.*"
+- tapOn: ".*Lifetime.*"
+- tapOn: ".*Annual.*"
 - scrollUntilVisible:
     element:
       text: "Pro Unlocked|Unlock Footprint Pro"

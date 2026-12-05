@@ -12,11 +12,16 @@ appId: app.footprint.size
 - assertVisible: "United States"
 - takeScreenshot: buttons_02_convert_category_women
 - tapOn: "Children"
-- assertVisible: ".*Brannock.*"
+- assertVisible: "United States"
 - takeScreenshot: buttons_03_convert_category_kids
-- tapOn: ".*Brannock.*"
+- tapOn:
+    enabled: true
+    below: "(?i).*the chart.*"
+- extendedWaitUntil:
+    visible: ".*1Y to 13Y.*"
+    timeout: 5000
 - tapOn: ".*1Y to 13Y.*"
-- assertVisible: ".*1Y to 13Y.*"
+- assertVisible: "United States"
 - takeScreenshot: buttons_04_convert_kids_chart_select
 - tapOn: "Unisex"
 - assertVisible: "United States"

@@ -37,12 +37,12 @@ wait "$REC_PID" || true
 sleep 2
 adb pull /sdcard/maestro-run.mp4 maestro-artifacts/maestro-run.mp4 || true
 
-# Collect button screenshots wherever Maestro wrote them (CWD, .maestro/, or debug/)
+# Collect button screenshots wherever Maestro wrote them (CWD, .maestro/, debug/, or ~/.maestro/tests/)
 while IFS= read -r -d '' png; do
   base=$(basename "$png")
   clean="${base#buttons_}"
   mv "$png" "maestro-artifacts/buttons/${clean}"
-done < <(find . .maestro maestro-artifacts/debug -maxdepth 3 -type f -name 'buttons_*.png' -print0 2>/dev/null || true)
+done < <(find . .maestro maestro-artifacts/debug "$HOME/.maestro/tests" -maxdepth 4 -type f -name 'buttons_*.png' -print0 2>/dev/null || true)
 
 echo "=== Starting 13-Language Emulator Screenshot Sweep ==="
 for LOCALE in "${LOCALES[@]}"; do

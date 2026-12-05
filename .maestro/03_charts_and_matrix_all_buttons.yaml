@@ -43,7 +43,13 @@ appId: app.footprint.size
 - tapOn: "Athletic"
 - assertVisible: "Nike"
 - takeScreenshot: buttons_21_charts_pack_filter
-- tapOn: "Find a brand"
+- scrollUntilVisible:
+    element:
+      text: "Outdoor"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "Outdoor"
 - inputText: "Nike"
 - hideKeyboard
 - assertVisible: "Nike"

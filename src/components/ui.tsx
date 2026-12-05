@@ -83,7 +83,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             aria-pressed={value === option.value}
             data-testid={`${testId ?? 'segment'}-${option.value}`}
-            className={`min-h-[44px] min-w-[4.5rem] flex-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] min-w-fit flex-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold transition-colors ${
               value === option.value
                 ? 'bg-ink-700 text-ink-100'
                 : 'text-ink-400 hover:text-ink-200'
