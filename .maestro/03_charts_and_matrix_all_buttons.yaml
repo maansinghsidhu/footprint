@@ -85,15 +85,14 @@ appId: app.footprint.size
       text: "Add the chart"
     direction: DOWN
 - tapOn: "Add the chart"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
 - extendedWaitUntil:
     visible: "Added."
     timeout: 5000
 - assertVisible: "Test Boots"
 - takeScreenshot: buttons_23_charts_custom_added
-- scrollUntilVisible:
-    element:
-      text: "Forget"
-    direction: DOWN
 - tapOn:
     text: "Use"
     leftOf: "Forget"
@@ -105,8 +104,14 @@ appId: app.footprint.size
 - tapOn: "Charts"
 - scrollUntilVisible:
     element:
-      text: "Forget"
+      text: "Add a chart of your own"
     direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
 - tapOn: "Forget"
 - assertNotVisible: "Test Boots"
 - takeScreenshot: buttons_25_charts_custom_forgotten

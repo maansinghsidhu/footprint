@@ -84,6 +84,9 @@ export default function App() {
     vibrate()
     setLegalDoc(null)
     navigate(next)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 })
+    }
   }
 
   const navStateRef = useRef({ canGoBack, goBack, legalDoc, navigate })

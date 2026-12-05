@@ -20,26 +20,16 @@ appId: app.footprint.size
     visible: "Choose a plan"
     timeout: 5000
 - takeScreenshot: buttons_32_subscription_top
-- scrollUntilVisible:
-    element:
-      text: ".*Monthly.*"
-    direction: DOWN
 - tapOn: ".*Monthly.*"
-- scrollUntilVisible:
-    element:
-      text: ".*Annual.*"
-    direction: DOWN
 - tapOn: ".*Annual.*"
-- scrollUntilVisible:
-    element:
-      text: ".*Lifetime.*"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
 - tapOn: ".*Lifetime.*"
-- scrollUntilVisible:
-    element:
-      text: "Pro Unlocked|Unlock Footprint Pro"
-    direction: DOWN
-- tapOn: "Pro Unlocked|Unlock Footprint Pro"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
+- tapOn: "Pro Unlocked"
 - extendedWaitUntil:
     visible: ".*Footprint Pro tools are unlocked.*"
     timeout: 5000
@@ -168,11 +158,13 @@ appId: app.footprint.size
 - extendedWaitUntil:
     visible: "Choose a plan"
     timeout: 5000
-- scrollUntilVisible:
-    element:
-      text: "Pro Unlocked|Unlock Footprint Pro"
-    direction: DOWN
-- tapOn: "Pro Unlocked|Unlock Footprint Pro"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 30%
+- tapOn: "Unlock Footprint Pro"
 - assertNotVisible: "Free Plan"
 - takeScreenshot: buttons_49_header_free_badge_upgrade
 - tapOn: "Settings"

@@ -22,10 +22,6 @@ appId: app.footprint.size
     timeout: 5000
 - assertVisible: "A size they wear"
 - takeScreenshot: buttons_27_people_added_marnie
-- scrollUntilVisible:
-    element:
-      text: "Photograph the label"
-    direction: DOWN
 - tapOn:
     enabled: true
     below: "A size they wear"
@@ -33,7 +29,7 @@ appId: app.footprint.size
 - hideKeyboard
 - tapOn:
     enabled: true
-    above: "Photograph the label"
+    below: "^US$"
 - inputText: "9.5"
 - hideKeyboard
 - tapOn: "Add the size"
@@ -47,10 +43,9 @@ appId: app.footprint.size
 - tapOn: "Open"
 - assertVisible: "Forget this person"
 - takeScreenshot: buttons_29_people_toggle_open
-- scrollUntilVisible:
-    element:
-      text: "Forget this person"
-    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
 - tapOn: "Forget this person"
 - assertNotVisible: "Marnie"
 - takeScreenshot: buttons_30_people_forgotten
