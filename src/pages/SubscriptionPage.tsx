@@ -108,15 +108,6 @@ export function SubscriptionPage({
         <p className="text-sm text-ink-300">
           {tier === 'pro' ? t('subPlanProSummary') : t('subPlanFreeSummary')}
         </p>
-
-        {statusMessage && (
-          <p
-            className="mt-3 rounded-lg border border-meadow-600/35 bg-meadow-600/10 p-2.5 text-sm text-meadow-400"
-            data-testid="subscription-status"
-          >
-            {statusMessage}
-          </p>
-        )}
       </Card>
 
       <Card title={t('subChoosePlanTitle')}>
@@ -179,6 +170,16 @@ export function SubscriptionPage({
             </a>
           )}
         </div>
+
+        {statusMessage && (
+          <p
+            className="mt-3 rounded-lg border border-meadow-600/35 bg-meadow-600/10 p-2.5 text-sm text-meadow-400"
+            data-testid="subscription-status"
+            role="status"
+          >
+            {statusMessage}
+          </p>
+        )}
       </Card>
 
       <Card title={t('subComparisonTitle')}>

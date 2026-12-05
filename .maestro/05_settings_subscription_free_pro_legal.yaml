@@ -26,27 +26,15 @@ appId: app.footprint.size
     start: 50%, 70%
     end: 50%, 35%
 - tapOn: "Pro Unlocked"
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
+- extendedWaitUntil:
+    visible: ".*Footprint Pro tools are unlocked.*"
+    timeout: 5000
 - assertVisible: ".*Footprint Pro tools are unlocked.*"
 - takeScreenshot: buttons_33_subscription_plan_unlock
-- swipe:
-    start: 50%, 70%
-    end: 50%, 30%
-- swipe:
-    start: 50%, 70%
-    end: 50%, 30%
 - tapOn: "Restore Purchases"
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
+- extendedWaitUntil:
+    visible: ".*Entitlements refreshed.*"
+    timeout: 5000
 - assertVisible: ".*Entitlements refreshed.*"
 - takeScreenshot: buttons_34_subscription_restore
 - swipe:
