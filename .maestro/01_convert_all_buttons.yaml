@@ -50,7 +50,7 @@ appId: app.footprint.size
 - assertVisible: "42.5"
 - takeScreenshot: buttons_09_convert_mode_foot_27cm
 - tapOn: "My size"
-- tapOn: "?"
+- tapOn: "Help"
 - extendedWaitUntil:
     visible: "What the sizes mean"
     timeout: 5000

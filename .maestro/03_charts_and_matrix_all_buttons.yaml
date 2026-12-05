@@ -92,11 +92,11 @@ appId: app.footprint.size
 - takeScreenshot: buttons_23_charts_custom_added
 - scrollUntilVisible:
     element:
-      text: "Test Boots"
+      text: "Forget"
     direction: DOWN
 - tapOn:
     text: "Use"
-    below: "Test Boots"
+    leftOf: "Forget"
 - extendedWaitUntil:
     visible: "Your size"
     timeout: 5000

@@ -25,8 +25,16 @@ appId: app.footprint.size
       text: ".*Monthly.*"
     direction: DOWN
 - tapOn: ".*Monthly.*"
-- tapOn: ".*Lifetime.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Annual.*"
+    direction: DOWN
 - tapOn: ".*Annual.*"
+- scrollUntilVisible:
+    element:
+      text: ".*Lifetime.*"
+    direction: DOWN
+- tapOn: ".*Lifetime.*"
 - scrollUntilVisible:
     element:
       text: "Pro Unlocked|Unlock Footprint Pro"

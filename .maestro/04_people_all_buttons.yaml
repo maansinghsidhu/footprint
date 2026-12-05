@@ -13,7 +13,7 @@ appId: app.footprint.size
 - takeScreenshot: buttons_26_people_empty
 - tapOn:
     enabled: true
-    leftOf: "Add"
+    below: ".*Keep a profile.*"
 - inputText: "Marnie"
 - hideKeyboard
 - tapOn: "Add"
