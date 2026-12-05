@@ -59,6 +59,11 @@ appId: app.footprint.size
 - extendedWaitUntil:
     visible: "Your size"
     timeout: 5000
+- assertVisible: "Nike"
+- scrollUntilVisible:
+    element:
+      text: ".*nike\\.com.*"
+    direction: DOWN
 - assertVisible: ".*nike\\.com.*"
 - takeScreenshot: buttons_22_charts_use_nike_in_convert
 - tapOn: "Charts"

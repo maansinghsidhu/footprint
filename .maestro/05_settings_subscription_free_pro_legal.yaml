@@ -30,11 +30,21 @@ appId: app.footprint.size
     start: 50%, 70%
     end: 50%, 35%
 - tapOn: "Pro Unlocked"
-- extendedWaitUntil:
-    visible: ".*Footprint Pro tools are unlocked.*"
-    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: ".*Footprint Pro tools are unlocked.*"
+    direction: UP
+- assertVisible: ".*Footprint Pro tools are unlocked.*"
 - takeScreenshot: buttons_33_subscription_plan_unlock
+- scrollUntilVisible:
+    element:
+      text: "Restore Purchases"
+    direction: DOWN
 - tapOn: "Restore Purchases"
+- scrollUntilVisible:
+    element:
+      text: ".*Entitlements refreshed.*"
+    direction: UP
 - assertVisible: ".*Entitlements refreshed.*"
 - takeScreenshot: buttons_34_subscription_restore
 - scrollUntilVisible:

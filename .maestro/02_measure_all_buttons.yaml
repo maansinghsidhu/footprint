@@ -11,10 +11,6 @@ appId: app.footprint.size
     timeout: 5000
 - assertVisible: ".*Set the foot up.*"
 - takeScreenshot: buttons_13_measure_initial
-- scrollUntilVisible:
-    element:
-      text: "Right"
-    direction: DOWN
 - tapOn: "Right"
 - tapOn: "Left"
 - takeScreenshot: buttons_14_measure_which_foot
