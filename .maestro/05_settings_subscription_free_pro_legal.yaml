@@ -75,37 +75,19 @@ appId: app.footprint.size
 - tapOn: ".*Haptic feedback.*"
 - assertVisible: ".*Haptic feedback.*On.*"
 - takeScreenshot: buttons_40_settings_haptics
-- tapOn: "Export Backup"
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
-- assertVisible: "Local backup exported."
-- takeScreenshot: buttons_41_settings_export_backup
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
 - swipe:
     start: 50%, 70%
     end: 50%, 30%
+- tapOn: "Export Backup"
+- assertVisible: "Local backup exported."
+- takeScreenshot: buttons_41_settings_export_backup
 - tapOn: "Clear Measurement History"
 - tapOn: "Confirm clear"
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
-- swipe:
-    start: 50%, 30%
-    end: 50%, 75%
 - assertVisible: "Local measurement history cleared."
 - takeScreenshot: buttons_42_settings_clear_history
 - swipe:
     start: 50%, 70%
-    end: 50%, 25%
-- swipe:
-    start: 50%, 70%
-    end: 50%, 25%
+    end: 50%, 35%
 - tapOn: "Privacy Policy"
 - extendedWaitUntil:
     visible: ".*Foot photographs never leave your phone.*"
