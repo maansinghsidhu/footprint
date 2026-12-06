@@ -16,18 +16,64 @@ fi
 echo "Installing $APK..."
 adb install -r "$APK"
 
+adb shell settings put secure anr_show_background 0 || true
+
+dismiss_anr() {
+  local xml coords
+  for _ in 1 2; do
+    xml=$(adb shell "uiautomator dump /sdcard/uidump.xml >/dev/null 2>&1 && cat /sdcard/uidump.xml" 2>/dev/null | tr -d '\r' || true)
+    [ -z "$xml" ] && break
+    if ! echo "$xml" | grep -qE "isn't responding|Application Not Responding|aerr_"; then
+      break
+    fi
+    echo "Dismissing system ANR dialog..."
+    coords=$(python3 -c '
+import re, sys, xml.etree.ElementTree as ET
+raw = sys.stdin.read()
+start = raw.find("<hierarchy")
+if start < 0: sys.exit(0)
+try:
+    root = ET.fromstring(raw[start:])
+except Exception:
+    sys.exit(0)
+for target in ("android:id/aerr_close", "android:id/aerr_wait", "android:id/button1"):
+    for node in root.iter("node"):
+        if node.attrib.get("resource-id") == target:
+            m = re.findall(r"\d+", node.attrib.get("bounds", ""))
+            if len(m) == 4:
+                x1, y1, x2, y2 = map(int, m)
+                print(f"{(x1+x2)//2} {(y1+y2)//2}")
+                sys.exit(0)
+' <<< "$xml" || true)
+    if [ -n "$coords" ]; then
+      adb shell input tap $coords || true
+    else
+      adb shell am force-stop com.google.android.apps.nexuslauncher || true
+    fi
+    sleep 2
+  done
+}
+
+dismiss_anr
 adb logcat -c || true
 adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
-if [ -d ".maestro" ] && [ -n "$(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \))" ]; then
-  maestro test .maestro/ \
+FLOW_COUNT=0
+while IFS= read -r flow; do
+  [ -f "$flow" ] || continue
+  FLOW_COUNT=$((FLOW_COUNT + 1))
+  name=$(basename "$flow" .yaml)
+  dismiss_anr
+  echo "=== Running Maestro flow: $name ==="
+  maestro test "$flow" \
     --format junit \
-    --output maestro-artifacts/maestro-report.xml \
-    --test-output-dir maestro-artifacts/maestro-out \
-    --debug-output maestro-artifacts/debug || MAESTRO_EXIT=$?
-else
+    --output "maestro-artifacts/maestro-report-${name}.xml" \
+    --test-output-dir "maestro-artifacts/maestro-out/${name}" \
+    --debug-output "maestro-artifacts/debug/${name}" || MAESTRO_EXIT=1
+done < <(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | sort)
+if [ "$FLOW_COUNT" -eq 0 ]; then
   echo "No .maestro/*.yaml flows found!"
   MAESTRO_EXIT=1
 fi
@@ -49,6 +95,7 @@ echo "Collected $(find maestro-artifacts/buttons -type f -name '*.png' | wc -l) 
 rm -rf maestro-artifacts/maestro-out maestro-artifacts/debug
 
 echo "=== Starting 13-Language Emulator Screenshot Sweep ==="
+dismiss_anr
 for LOCALE in "${LOCALES[@]}"; do
   echo "--- Capturing locale: $LOCALE ---"
   adb shell am force-stop "$APP_ID" || true
