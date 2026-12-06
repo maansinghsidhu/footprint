@@ -60,22 +60,22 @@ adb shell screenrecord --time-limit 180 /sdcard/maestro-run.mp4 &
 REC_PID=$!
 
 MAESTRO_EXIT=0
-FLOW_COUNT=0
-while IFS= read -r flow; do
-  [ -f "$flow" ] || continue
-  FLOW_COUNT=$((FLOW_COUNT + 1))
-  name=$(basename "$flow" .yaml)
-  dismiss_anr
-  echo "=== Running Maestro flow: $name ==="
-  maestro test "$flow" \
-    --format junit \
-    --output "maestro-artifacts/maestro-report-${name}.xml" \
-    --test-output-dir "maestro-artifacts/maestro-out/${name}" \
-    --debug-output "maestro-artifacts/debug/${name}" || MAESTRO_EXIT=1
-done < <(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | sort)
-if [ "$FLOW_COUNT" -eq 0 ]; then
+mapfile -t FLOWS < <(find .maestro -maxdepth 1 \( -name '*.yaml' -o -name '*.yml' \) | sort)
+if [ "${#FLOWS[@]}" -eq 0 ]; then
   echo "No .maestro/*.yaml flows found!"
   MAESTRO_EXIT=1
+else
+  for flow in "${FLOWS[@]}"; do
+    [ -f "$flow" ] || continue
+    name=$(basename "$flow" .yaml)
+    dismiss_anr
+    echo "=== Running Maestro flow: $name ==="
+    maestro test "$flow" \
+      --format junit \
+      --output "maestro-artifacts/maestro-report-${name}.xml" \
+      --test-output-dir "maestro-artifacts/maestro-out/${name}" \
+      --debug-output "maestro-artifacts/debug/${name}" < /dev/null || MAESTRO_EXIT=1
+  done
 fi
 
 adb exec-out screencap -p > maestro-artifacts/final-screen.png || true
