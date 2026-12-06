@@ -19,12 +19,10 @@ appId: app.footprint.size
 - tapOn: ".*Monthly.*"
 - tapOn: ".*Annual.*"
 - swipe:
-    start: 50%, 70%
-    end: 50%, 30%
+    start: 50%, 75%
+    end: 50%, 25%
+    duration: 900
 - tapOn: ".*Lifetime.*"
-- swipe:
-    start: 50%, 70%
-    end: 50%, 35%
 - tapOn: "Pro Unlocked"
 - extendedWaitUntil:
     visible: ".*Footprint Pro tools are unlocked.*"
@@ -158,11 +156,9 @@ appId: app.footprint.size
     visible: "Choose a plan"
     timeout: 5000
 - swipe:
-    start: 50%, 70%
-    end: 50%, 35%
-- swipe:
-    start: 50%, 65%
-    end: 50%, 40%
+    start: 50%, 75%
+    end: 50%, 25%
+    duration: 900
 - tapOn: "Unlock Footprint Pro"
 - extendedWaitUntil:
     visible: ".*Footprint Pro tools are unlocked.*"
