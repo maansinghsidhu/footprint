@@ -141,6 +141,7 @@ appId: app.footprint.size
 - assertVisible: "View Pro Plans"
 - takeScreenshot: buttons_47_people_free_gate
 - tapOn: "Charts"
+- tapOn: "Outdoor"
 - swipe:
     start: 50%, 70%
     end: 50%, 25%
