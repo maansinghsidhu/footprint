@@ -156,11 +156,14 @@ appId: app.footprint.size
     timeout: 5000
 - swipe:
     start: 50%, 70%
-    end: 50%, 30%
+    end: 50%, 35%
 - swipe:
-    start: 50%, 70%
-    end: 50%, 30%
+    start: 50%, 65%
+    end: 50%, 40%
 - tapOn: "Unlock Footprint Pro"
+- extendedWaitUntil:
+    visible: ".*Footprint Pro tools are unlocked.*"
+    timeout: 5000
 - assertNotVisible: "Free Plan"
 - takeScreenshot: buttons_49_header_free_badge_upgrade
 - tapOn: "Settings"
@@ -169,9 +172,15 @@ appId: app.footprint.size
     end: 50%, 35%
 - tapOn: ".*System Default.*"
 - extendedWaitUntil:
-    visible: "العربية"
+    visible: "Deutsch"
     timeout: 5000
 - takeScreenshot: buttons_50_settings_language_dialog
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- extendedWaitUntil:
+    visible: "العربية"
+    timeout: 5000
 - tapOn: "العربية"
 - extendedWaitUntil:
     visible: "الإعدادات"
