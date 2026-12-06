@@ -171,18 +171,19 @@ appId: app.footprint.size
     end: 50%, 35%
 - tapOn: ".*System Default.*"
 - extendedWaitUntil:
-    visible: "Deutsch"
+    visible: ".*Deutsch.*"
     timeout: 5000
 - takeScreenshot: buttons_50_settings_language_dialog
 - swipe:
     start: 50%, 70%
-    end: 50%, 25%
+    end: 50%, 35%
+    duration: 600
 - extendedWaitUntil:
-    visible: "العربية"
+    visible: ".*العربية.*"
     timeout: 5000
-- tapOn: "العربية"
+- tapOn: ".*العربية.*"
 - extendedWaitUntil:
-    visible: "الإعدادات"
+    visible: ".*الإعدادات.*"
     timeout: 5000
-- assertVisible: "تحويل"
+- assertVisible: ".*تحويل.*"
 - takeScreenshot: buttons_51_settings_language_ar_selected
