@@ -148,6 +148,9 @@ appId: app.footprint.size
 - swipe:
     start: 50%, 70%
     end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - assertVisible: "View Pro Plans"
 - takeScreenshot: buttons_48_charts_free_gate
 - tapOn: "Free Plan"
