@@ -83,6 +83,7 @@ export const id: Messages = {
   measurePrintSheet: 'Cetak lembar kalibrasi',
   measurePrintSheetHint:
     'Lembar ini memiliki kisi dan empat tanda hitam. Kamera mengukur dari tanda hitam, sedangkan kisi untuk mengukur manual.',
+  measurePrintSheetDone: 'PDF lembar kalibrasi dibuat.',
   measureStep2Title: '2. Ambil foto',
   measureReadingPicture: 'Membaca foto...',
   measureTakeAnother: 'Ambil foto lain',
@@ -496,6 +497,9 @@ export const id: Messages = {
   chartLabelMarketUnisex: 'Tabel pasar - uniseks',
   chartBrandStandard: 'Standar',
   chartBrandMarket: 'Tabel pasar',
+  chartSuffixBabiesToddlers: 'bayi dan balita',
+  chartSuffixLittleChildren: 'anak kecil',
+  chartSuffixYouth: 'remaja',
   standardSourceFull:
     'ISO 9235 (Eropa), ISO 2816 (Mondopoint Jepang), skala Brannock (Amerika Serikat dan Inggris)',
 

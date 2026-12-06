@@ -9,6 +9,7 @@ import {
   SUPPORTED_LOCALES,
 } from './index'
 import { en, type MessageKey } from './en'
+import { chartLabel } from './engineDisplay'
 
 const PLACEHOLDER_RE = /\{([a-zA-Z0-9_]+)\}/g
 
@@ -76,5 +77,16 @@ describe('i18n completeness and RTL support', () => {
 
     expect(applyLocaleTag('', false)).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
+  })
+
+  it('localizes brand chart suffixes across languages', () => {
+    const tJa = (key: MessageKey, vars?: Record<string, string | number>) =>
+      formatMessage('ja', key, vars)
+    expect(chartLabel({ label: 'Nike - men' }, tJa)).toBe('Nike - メンズ')
+    expect(chartLabel({ label: 'Vans - babies and toddlers' }, tJa)).toBe('Vans - ベビー・トドラー')
+
+    const tAr = (key: MessageKey, vars?: Record<string, string | number>) =>
+      formatMessage('ar', key, vars)
+    expect(chartLabel({ label: 'Nike - women' }, tAr)).toBe('Nike - نسائي')
   })
 })

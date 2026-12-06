@@ -82,6 +82,7 @@ export const ko: Messages = {
   measurePrintSheet: '보정 시트 인쇄',
   measurePrintSheetHint:
     '시트에는 눈금과 네 모서리의 검은 표식이 있습니다. 카메라는 표식을 기준으로 재며, 눈금은 손으로 잴 때 사용합니다.',
+  measurePrintSheetDone: '보정 시트 PDF가 생성되었습니다.',
   measureStep2Title: '2. 사진 찍기',
   measureReadingPicture: '사진 분석 중...',
   measureTakeAnother: '다른 사진 찍기',
@@ -496,6 +497,9 @@ export const ko: Messages = {
   chartLabelMarketUnisex: '시장 표준표 - 남녀공용',
   chartBrandStandard: '표준',
   chartBrandMarket: '시장 표준표',
+  chartSuffixBabiesToddlers: '영유아',
+  chartSuffixLittleChildren: '어린이',
+  chartSuffixYouth: '주니어',
   standardSourceFull:
     'ISO 9235 (유럽), ISO 2816 (일본 몬도포인트), 브래녹 척도 (미국 및 영국)',
 

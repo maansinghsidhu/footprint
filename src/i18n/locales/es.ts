@@ -83,6 +83,7 @@ export const es: Messages = {
   measurePrintSheet: 'Imprimir hoja de calibración',
   measurePrintSheetHint:
     'La hoja tiene una cuadrícula y cuatro marcas negras. La cámara mide con las marcas y la cuadrícula sirve para medir a mano.',
+  measurePrintSheetDone: 'PDF de la hoja de calibración generado.',
   measureStep2Title: '2. Haz la foto',
   measureReadingPicture: 'Leyendo la imagen...',
   measureTakeAnother: 'Hacer otra foto',
@@ -505,6 +506,9 @@ export const es: Messages = {
   chartLabelMarketUnisex: 'Tabla del mercado - unisex',
   chartBrandStandard: 'Estándar',
   chartBrandMarket: 'Tabla del mercado',
+  chartSuffixBabiesToddlers: 'bebés y primeros pasos',
+  chartSuffixLittleChildren: 'niños pequeños',
+  chartSuffixYouth: 'juvenil',
   standardSourceFull:
     'ISO 9235 (Europeo), ISO 2816 (Mondopoint japonés), escalas Brannock (Estados Unidos y Reino Unido)',
 

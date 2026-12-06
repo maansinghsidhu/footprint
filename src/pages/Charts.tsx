@@ -13,7 +13,7 @@ import { EVERYDAY_PACK } from '@/lib/entitlements'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
 import { useI18n } from '@/i18n'
-import { categoryLabel, packName } from '@/i18n/engineDisplay'
+import { categoryLabel, chartLabel, packName } from '@/i18n/engineDisplay'
 import { Badge, Card } from '@/components/ui'
 
 /**
@@ -81,7 +81,7 @@ export function ChartsPage({
               onClick={() => setPack(one.id)}
               aria-pressed={pack === one.id}
               data-testid={`pack-${one.id}`}
-              className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
                 pack === one.id
                   ? 'border-sole-500 bg-sole-500/15 text-sole-400'
                   : 'border-ink-700 bg-ink-850 text-ink-400 hover:text-ink-200'
@@ -94,6 +94,7 @@ export function ChartsPage({
 
         <input
           className="field mt-3"
+          aria-label={t('chartsSearchPlaceholder')}
           placeholder={t('chartsSearchPlaceholder')}
           data-testid="brand-search"
           value={search}
@@ -165,7 +166,7 @@ export function ChartsPage({
             .slice(0, 8)
             .map((one) => (
               <li key={one.id} className="flex flex-col gap-0.5">
-                <span className="font-semibold text-ink-100">{one.label}</span>
+                <span className="font-semibold text-ink-100">{chartLabel(one, t)}</span>
                 <a
                   className="truncate text-xs text-sole-400 underline"
                   href={one.source}
@@ -383,6 +384,7 @@ function UserCharts({
                 <button
                   type="button"
                   className="btn btn-ghost"
+                  data-testid={`user-chart-use-${one.id}`}
                   onClick={() => {
                     selectChart(one.category, `user-${one.id}`)
                     onNavigate('convert')
@@ -393,6 +395,7 @@ function UserCharts({
                 <button
                   type="button"
                   className="btn btn-ghost"
+                  data-testid={`user-chart-forget-${one.id}`}
                   onClick={() => removeUserChart(one.id)}
                 >
                   {t('userChartsForgetBtn')}

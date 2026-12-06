@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { Route } from '@/lib/router'
 import { useConvert } from '@/state/ConvertContext'
 import { useEntitlements } from '@/state/EntitlementContext'
-import { readPreferences } from '@/lib/preferences'
+import { usePreferences } from '@/state/PreferencesContext'
 import { useI18n } from '@/i18n'
 import {
   chartLabel,
@@ -29,6 +29,7 @@ import type { Confidence, FootMeasurement, Point, Quad, Reference } from '@/visi
 export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void }) {
   const { setFootMm, setMode, chart } = useConvert()
   const { entitlements } = useEntitlements()
+  const { preferences } = usePreferences()
   const { profiles, save } = useProfiles()
   const { t, intlLocale } = useI18n()
 
@@ -43,9 +44,19 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
   const [rawError, setRawError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [person, setPerson] = useState('')
+  const [byHandText, setByHandText] = useState('')
+  const [sheetGenerated, setSheetGenerated] = useState(false)
   const [history, setHistory] = useState<HistoryEntry[]>(() => readHistory())
   const cameraRef = useRef<HTMLInputElement>(null)
-  const unit = readPreferences().lengthUnit
+  const unit = preferences.lengthUnit
+
+  const applyByHand = (rawText: string) => {
+    const value = Number(rawText.replace(',', '.'))
+    if (!Number.isFinite(value) || value <= 0) return
+    setFootMm(value * (unit === 'in' ? 25.4 : 10))
+    setMode('foot')
+    onNavigate('convert')
+  }
 
   const confidenceLabel = (confidence: Confidence) => {
     switch (confidence) {
@@ -238,10 +249,16 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
               document.body.appendChild(link)
               link.click()
               link.remove()
+              setSheetGenerated(true)
             }}
           >
             {t('measurePrintSheet')}
           </button>
+          {sheetGenerated && (
+            <p className="mt-2 text-xs font-medium text-meadow-400" data-testid="print-sheet-status" role="status">
+              {t('measurePrintSheetDone')}
+            </p>
+          )}
           <p className="mt-2 text-xs text-ink-500">{t('measurePrintSheetHint')}</p>
         </Card>
 
@@ -249,6 +266,7 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
           <button
             type="button"
             className="btn btn-primary w-full"
+            data-testid="camera-trigger"
             onClick={() => cameraRef.current?.click()}
           >
             {busy
@@ -278,20 +296,30 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
           <label className="label" htmlFor="byhand">
             {unit === 'in' ? t('convertFootLengthIn') : t('convertFootLengthCm')}
           </label>
-          <input
-            id="byhand"
-            className="field"
-            inputMode="decimal"
-            placeholder={unit === 'in' ? '10.6' : '27.0'}
-            data-testid="byhand"
-            onBlur={(event) => {
-              const value = Number(event.target.value.replace(',', '.'))
-              if (!Number.isFinite(value) || value <= 0) return
-              setFootMm(value * (unit === 'in' ? 25.4 : 10))
-              setMode('foot')
-              onNavigate('convert')
-            }}
-          />
+          <div className="flex gap-2">
+            <input
+              id="byhand"
+              className="field min-w-0 flex-1"
+              inputMode="decimal"
+              placeholder={unit === 'in' ? '10.6' : '27.0'}
+              data-testid="byhand"
+              value={byHandText}
+              onChange={(event) => setByHandText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') applyByHand(byHandText)
+              }}
+              onBlur={(event) => applyByHand(event.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-ghost shrink-0"
+              data-testid="byhand-submit"
+              disabled={!Number.isFinite(Number(byHandText.replace(',', '.'))) || Number(byHandText.replace(',', '.')) <= 0}
+              onClick={() => applyByHand(byHandText)}
+            >
+              {t('chartsUseBtn')}
+            </button>
+          </div>
         </Card>
       </div>
 
@@ -504,12 +532,13 @@ export function MeasurePage({ onNavigate }: { onNavigate: (route: Route) => void
  * worked out from.
  */
 function BothFeet({ history }: { history: HistoryEntry[] }) {
+  const { preferences } = usePreferences()
   const { t } = useI18n()
   const left = history.find((entry) => entry.foot === 'left')
   const right = history.find((entry) => entry.foot === 'right')
   if (!left || !right) return null
 
-  const unit = readPreferences().lengthUnit
+  const unit = preferences.lengthUnit
   const longer = left.lengthMm >= right.lengthMm ? left : right
   const shorter = longer === left ? right : left
 

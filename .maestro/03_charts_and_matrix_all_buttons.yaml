@@ -1,0 +1,122 @@
+appId: app.footprint.size
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Footprint"
+    timeout: 15000
+- tapOn: "Charts"
+- extendedWaitUntil:
+    visible: "The charts"
+    timeout: 5000
+- assertVisible: "The charts"
+- takeScreenshot: buttons_18_charts_intro
+- tapOn: "Compare all brands side by side"
+- extendedWaitUntil:
+    visible: "Your size in every brand"
+    timeout: 5000
+- assertVisible: "Your size in every brand"
+- assertVisible: "What each brand says"
+- takeScreenshot: buttons_19_matrix_initial
+- tapOn:
+    enabled: true
+    below: "(?i).*length of the foot.*"
+- eraseText: 10
+- inputText: "28"
+- hideKeyboard
+- assertVisible: "Nike"
+- takeScreenshot: buttons_20_matrix_foot_28cm
+- tapOn: "Charts"
+- scrollUntilVisible:
+    element:
+      text: "The brands"
+    direction: DOWN
+- tapOn: "Sneakers and lifestyle"
+- assertVisible: "Vans"
+- tapOn: "Children"
+- tapOn: "Work and safety"
+- assertVisible: "Timberland"
+- tapOn: "Comfort and sandals"
+- assertVisible: "Crocs"
+- tapOn: "Outdoor"
+- assertVisible: "Salomon"
+- tapOn: "Athletic"
+- assertVisible: "Nike"
+- takeScreenshot: buttons_21_charts_pack_filter
+- scrollUntilVisible:
+    element:
+      text: "Outdoor"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "Outdoor"
+- inputText: "Nike"
+- hideKeyboard
+- assertVisible: "Nike"
+- tapOn:
+    text: "Use"
+    index: 0
+- extendedWaitUntil:
+    visible: "Your size"
+    timeout: 5000
+- assertVisible: "Nike"
+- scrollUntilVisible:
+    element:
+      text: ".*nike\\.com.*"
+    direction: DOWN
+- assertVisible: ".*nike\\.com.*"
+- takeScreenshot: buttons_22_charts_use_nike_in_convert
+- tapOn: "Charts"
+- scrollUntilVisible:
+    element:
+      text: "Add a chart of your own"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      text: "(?i).*sizes, one per line.*"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "^The brand$"
+- inputText: "Test Boots"
+- hideKeyboard
+- tapOn:
+    enabled: true
+    below: "(?i).*sizes, one per line.*"
+- inputText: "US 9 / EU 42.5 / UK 8"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Add the chart"
+    direction: DOWN
+- tapOn: "Add the chart"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
+- extendedWaitUntil:
+    visible: "Added."
+    timeout: 5000
+- assertVisible: "Test Boots"
+- takeScreenshot: buttons_23_charts_custom_added
+- tapOn:
+    text: "Use"
+    leftOf: "Forget"
+- extendedWaitUntil:
+    visible: "Your size"
+    timeout: 5000
+- assertVisible: "Test Boots"
+- takeScreenshot: buttons_24_charts_custom_used
+- tapOn: "Charts"
+- scrollUntilVisible:
+    element:
+      text: "Add a chart of your own"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 70%
+    end: 50%, 25%
+- tapOn: "Forget"
+- assertNotVisible: "Test Boots"
+- takeScreenshot: buttons_25_charts_custom_forgotten

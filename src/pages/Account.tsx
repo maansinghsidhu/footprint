@@ -83,6 +83,7 @@ export function AccountPage({
   const [reauthPassword, setReauthPassword] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const [dataNotice, setDataNotice] = useState<string | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
   const [confirmClearCache, setConfirmClearCache] = useState(false)
   const [showLanguageDialog, setShowLanguageDialog] = useState(false)
@@ -177,13 +178,15 @@ export function AccountPage({
     document.body.appendChild(link)
     link.click()
     link.remove()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
     setNotice(t('noticeBackupExported'))
+    setDataNotice(t('noticeBackupExported'))
   }
 
   const handleImportFile = async (file: File) => {
     setBackupError(null)
     setNotice(null)
+    setDataNotice(null)
     try {
       const raw = await file.text()
       const parsed = parseBackupJson(raw)
@@ -191,12 +194,12 @@ export function AccountPage({
       refreshProfiles()
       refreshUserCharts()
       refreshPreferences()
-      setNotice(
-        t('noticeBackupRestored', {
-          profiles: result.profilesCount,
-          charts: result.chartsCount,
-        }),
-      )
+      const restoredMsg = t('noticeBackupRestored', {
+        profiles: result.profilesCount,
+        charts: result.chartsCount,
+      })
+      setNotice(restoredMsg)
+      setDataNotice(restoredMsg)
     } catch (cause) {
       setBackupError(
         cause instanceof Error
@@ -659,6 +662,16 @@ export function AccountPage({
             </p>
           )}
 
+          {dataNotice && (
+            <p
+              className="mt-3 rounded-xl border border-meadow-600/35 bg-meadow-600/10 p-2.5 text-sm text-meadow-400"
+              data-testid="data-privacy-notice"
+              role="status"
+            >
+              {dataNotice}
+            </p>
+          )}
+
           <div className="mt-3 border-t border-ink-800 pt-3">
             {!confirmClearCache ? (
               <button
@@ -679,6 +692,7 @@ export function AccountPage({
                     clearLocalMeasurementCache()
                     setConfirmClearCache(false)
                     setNotice(t('noticeHistoryCleared'))
+                    setDataNotice(t('noticeHistoryCleared'))
                   }}
                 >
                   {t('settingsConfirmClearBtn')}

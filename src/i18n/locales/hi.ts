@@ -82,6 +82,7 @@ export const hi: Messages = {
   measurePrintSheet: 'कैलिब्रेशन शीट प्रिंट करें',
   measurePrintSheetHint:
     'शीट पर ग्रिड और चार काले निशान हैं। कैमरा निशानों से मापता है और ग्रिड हाथ से मापने के लिए है।',
+  measurePrintSheetDone: 'कैलिब्रेशन शीट PDF तैयार है।',
   measureStep2Title: '2. फ़ोटो लें',
   measureReadingPicture: 'फ़ोटो पढ़ी जा रही है...',
   measureTakeAnother: 'दूसरी फ़ोटो लें',
@@ -494,6 +495,9 @@ export const hi: Messages = {
   chartLabelMarketUnisex: 'मार्केट टेबल - यूनिसेक्स',
   chartBrandStandard: 'मानक',
   chartBrandMarket: 'मार्केट टेबल',
+  chartSuffixBabiesToddlers: 'शिशु और छोटे बच्चे',
+  chartSuffixLittleChildren: 'छोटे बच्चे',
+  chartSuffixYouth: 'युवा',
   standardSourceFull:
     'ISO 9235 (यूरोपीय), ISO 2816 (जापानी मोंडोपॉइंट), ब्रैनॉक पैमाने (अमेरिका और यूके)',
 

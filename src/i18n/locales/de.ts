@@ -83,6 +83,7 @@ export const de: Messages = {
   measurePrintSheet: 'Kalibrierblatt drucken',
   measurePrintSheetHint:
     'Das Blatt hat ein Raster und vier schwarze Marken. Die Kamera misst an den Marken, das Raster dient zum Messen per Hand.',
+  measurePrintSheetDone: 'Kalibrierblatt-PDF erstellt.',
   measureStep2Title: '2. Foto aufnehmen',
   measureReadingPicture: 'Bild wird ausgewertet...',
   measureTakeAnother: 'Anderes Foto aufnehmen',
@@ -498,6 +499,9 @@ export const de: Messages = {
   chartLabelMarketUnisex: 'Markttabelle - Unisex',
   chartBrandStandard: 'Standard',
   chartBrandMarket: 'Markttabelle',
+  chartSuffixBabiesToddlers: 'Babys und Kleinkinder',
+  chartSuffixLittleChildren: 'Kleinkinder',
+  chartSuffixYouth: 'Jugend',
   standardSourceFull:
     'ISO 9235 (Europa), ISO 2816 (Japanisch Mondopoint), Brannock-Skalen (USA und Großbritannien)',
 

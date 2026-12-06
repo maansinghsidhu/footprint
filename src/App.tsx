@@ -84,6 +84,9 @@ export default function App() {
     vibrate()
     setLegalDoc(null)
     navigate(next)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 })
+    }
   }
 
   const navStateRef = useRef({ canGoBack, goBack, legalDoc, navigate })
@@ -112,11 +115,21 @@ export default function App() {
       else backListener = handle
     })
 
-    void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+    const handleOpenUrl = (url: string) => {
       const target = url.replace(/^app\.footprint\.size:\/\//, '').replace(/^\/+/, '')
-      if (target === 'measure' || target === 'charts' || target === 'people') {
+      if (target === 'measure' || target === 'charts' || target === 'people' || target === 'account') {
         navStateRef.current.navigate(target)
       }
+    }
+
+    void CapacitorApp.getLaunchUrl()
+      .then((res) => {
+        if (!cancelled && res?.url) handleOpenUrl(res.url)
+      })
+      .catch(() => {})
+
+    void CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      handleOpenUrl(url)
     }).then((handle) => {
       if (cancelled) handle.remove()
       else urlListener = handle
@@ -273,7 +286,7 @@ export default function App() {
                   onClick={() => go(tab.route)}
                   aria-current={active ? 'page' : undefined}
                   data-testid={`nav-mobile-${tab.route}`}
-                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-semibold transition-colors ${
+                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2 text-[10px] font-semibold transition-colors sm:text-[11px] ${
                     active ? 'text-sole-400' : 'text-ink-400'
                   }`}
                 >

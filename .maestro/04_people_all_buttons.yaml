@@ -1,0 +1,51 @@
+appId: app.footprint.size
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Footprint"
+    timeout: 15000
+- tapOn: "People"
+- extendedWaitUntil:
+    visible: "The people"
+    timeout: 5000
+- assertVisible: "The people"
+- takeScreenshot: buttons_26_people_empty
+- tapOn:
+    enabled: true
+    below: ".*Keep a profile.*"
+- inputText: "Marnie"
+- hideKeyboard
+- tapOn: "Add"
+- extendedWaitUntil:
+    visible: "Marnie"
+    timeout: 5000
+- assertVisible: "A size they wear"
+- takeScreenshot: buttons_27_people_added_marnie
+- tapOn:
+    enabled: true
+    below: "A size they wear"
+- inputText: "Nike"
+- hideKeyboard
+- tapOn:
+    enabled: true
+    below: "^US$"
+- inputText: "9.5"
+- hideKeyboard
+- tapOn: "Add the size"
+- extendedWaitUntil:
+    visible: ".*9\\.5.*Nike.*"
+    timeout: 5000
+- assertVisible: ".*9\\.5.*Nike.*"
+- takeScreenshot: buttons_28_people_size_added
+- tapOn: "Close"
+- assertVisible: "Open"
+- tapOn: "Open"
+- assertVisible: "Forget this person"
+- takeScreenshot: buttons_29_people_toggle_open
+- swipe:
+    start: 50%, 70%
+    end: 50%, 35%
+- tapOn: "Forget this person"
+- assertNotVisible: "Marnie"
+- takeScreenshot: buttons_30_people_forgotten

@@ -1,0 +1,52 @@
+appId: app.footprint.size
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Footprint"
+    timeout: 15000
+- tapOn: "Measure"
+- extendedWaitUntil:
+    visible: ".*Set the foot up.*"
+    timeout: 5000
+- assertVisible: ".*Set the foot up.*"
+- takeScreenshot: buttons_13_measure_initial
+- tapOn: "Right"
+- tapOn: "Left"
+- takeScreenshot: buttons_14_measure_which_foot
+- scrollUntilVisible:
+    element:
+      text: "Print the calibration sheet"
+    direction: DOWN
+- tapOn: "Print the calibration sheet"
+- extendedWaitUntil:
+    visible: "Calibration sheet PDF generated."
+    timeout: 10000
+- assertVisible: "Calibration sheet PDF generated."
+- takeScreenshot: buttons_15_measure_print_sheet
+- scrollUntilVisible:
+    element:
+      text: "By hand instead"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      text: "Use"
+    direction: DOWN
+- tapOn:
+    enabled: true
+    below: "(?i).*length of the foot.*"
+- inputText: "27"
+- hideKeyboard
+- tapOn: "Use"
+- extendedWaitUntil:
+    visible: "Your size"
+    timeout: 5000
+- assertVisible: "42.5"
+- takeScreenshot: buttons_16_measure_byhand_to_convert
+- tapOn: "Measure"
+- scrollUntilVisible:
+    element:
+      text: "How accurate is this"
+    direction: DOWN
+- assertVisible: "How accurate is this"
+- takeScreenshot: buttons_17_measure_accuracy_card
